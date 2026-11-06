@@ -1,0 +1,104 @@
+---
+import type { Lang } from '../data/profile';
+import results from '../data/uefoglab-mobile-results.json';
+import source from '../data/uefoglab-mobile-source.json';
+
+const { lang } = Astro.props as { lang: Lang };
+const zh = lang === 'zh';
+const { profiles, quality, timing, figures } = results;
+const media = '/media/uefoglab/m8-mobile-fog/';
+const crop = media + 'thinstripe-gpu-crop.png';
+const costFigure = media + 'repair-cost-quality.png';
+const sourceBase = source.repository + '/blob/' + source.commit + '/';
+const reduction = timing.repairReductionPercent.toFixed(1);
+const penalty = timing.pairedMedianVsHalfMs.toFixed(3);
+const full = profiles.FullN.authorMedianMs.toFixed(3);
+const repaired = profiles.FusedHalfRepairN.authorMedianMs.toFixed(3);
+const mae = (value: number) => value < .001
+  ? value.toExponential(2).replace('e-5', '×10⁻⁵') : value.toFixed(4);
+const originalMae = mae(profiles.FusedHalfGN.thinHitTMAE);
+const repairMae = mae(profiles.FusedHalfRepairN.thinHitTMAE);
+const rows = [
+  { key: 'FullN', label: zh ? '全分辨率 FullN' : 'Full resolution (FullN)' },
+  { key: 'FusedHalfGN', label: zh ? '原半分辨率' : 'Original Half' },
+  { key: 'FusedHalfRepairN', label: zh ? '半分辨率 + 局部补算' : 'Half + local reintegration' },
+] as const;
+---
+
+<section class="wrap repair-section" id="mobile-repair" aria-labelledby="mobile-repair-title">
+  <p class="eyebrow">MOBILE / THIN OCCLUDER STUDY</p>
+  <h2 id="mobile-repair-title">{zh ? '移动端：把半分辨率漏掉的薄遮挡补回来' : 'Mobile: recovering a thin occluder the half grid missed'}</h2>
+  <p class="repair-lede">{zh ? '全分辨率深度看见了细条，半格采样却从它两侧穿过。只对回退像素用自己的射线和深度重新积分，恢复这条边，同时保留低格积分的成本优势。' : 'Full-resolution depth saw the stripe; the half-grid samples fell on either side. Reintegrating the original ray only at fallback pixels recovered the edge while retaining the lower-cost half grid.'}</p>
+  <p class="repair-caption">{results.device} / {results.gpu} · {results.renderer} · {results.scene.join('×')} · SmoothNoise / ThinStripe · N64</p>
+
+  <dl class="repair-metrics">
+    <div><dt>{zh ? '雾通道耗时 · 对比同包 FullN' : 'Fog GPU time vs. same-APK FullN'}</dt><dd><strong>−{reduction}%</strong><small>{full} → {repaired} ms</small></dd></div>
+    <div><dt>{zh ? '薄遮挡透射率 MAE · 对比原 Half' : 'Thin-hit transmittance MAE vs. original Half'}</dt><dd><strong>{repairMae}</strong><small>{zh ? '原 Half' : 'Original Half'}: {originalMae}</small></dd></div>
+    <div><dt>{zh ? '补算代价 · 对比原 Half' : 'Repair overhead vs. original Half'}</dt><dd><strong>+{penalty} ms</strong><small>{zh ? '四组配对的中位差' : 'Median of four paired differences'}</small></dd></div>
+  </dl>
+
+  <figure class="repair-figure">
+    <div class="repair-pan" tabindex="0" role="region" aria-label={zh ? '薄遮挡诊断图，可横向滚动' : 'Thin-occluder diagnostic, horizontally scrollable'}>
+      <a href={crop}><img src={crop} width={figures.diagnosticCrop.width} height={figures.diagnosticCrop.height} loading="lazy" alt={zh ? '实际半格样点落在橙色细条两侧。原 Half 未恢复细条；补算与 Full1024 的透射率图在细条处一致。' : 'Actual half-grid depth samples lie on either side of the orange stripe. Original Half misses it; the repaired transmittance recovers the stripe shown by Full1024.'} /></a>
+    </div>
+    <figcaption>{zh ? '真机诊断回读，同坐标 11×12 像素裁剪，透射率使用固定 [0,1] 色标。全格命中 120 个细条像素，半格命中 0 个；均值基于全部 120 个命中像素。' : 'On-device diagnostic readbacks of the same 11×12 crop, with a fixed [0,1] transmittance scale. Full depth hits the stripe at 120 pixels; the half grid hits none. The means cover all 120 stripe pixels.'}</figcaption>
+  </figure>
+
+  <div class="repair-method">
+    <div><h3>{zh ? '为什么四邻重建会漏？' : 'Why did reconstruction miss it?'}</h3><p>{zh ? '四邻低格积分都未在细条处截断。深度引导压低这些权重，最终只剩原有回退，借到的是包含遮挡后雾段的积分。整图均值会淹没这种局部失真。' : 'The four low-grid integrals did not stop at the stripe. Depth guidance suppressed their weights, leaving the original fallback to an integral that extended behind the occluder. Image-wide means hide this local failure.'}</p></div>
+    <div><h3>{zh ? '补算在哪里发生？' : 'Where does the repair run?'}</h3><p>{zh ? '沿用权重总和 ≤ 10⁻⁶ 的回退条件。仅在这些像素，用当前原生深度和全分辨率射线裁剪雾段，再用与 FullN 相同的 64 步积分。补算与 HDR 合成仍在同一个像素着色器中。' : 'Keep the existing fallback threshold, a weight sum ≤ 10⁻⁶. For those pixels, clip their full-resolution rays to native depth and repeat the same 64 integration steps as FullN. Reintegration and HDR composition stay in the same pixel shader.'}</p></div>
+  </div>
+
+  <div class="table-wrap" tabindex="0" role="region" aria-label={zh ? '三档质量与成本表，可横向滚动' : 'Quality and cost table, horizontally scrollable'}>
+    <table>
+      <caption>{zh ? '同一 APK：关闭诊断的计时与分开采集的质量读回' : 'Same APK: timing with diagnostics off and separate quality readbacks'}</caption>
+      <thead><tr><th scope="col">{zh ? '路径' : 'Path'}</th><th scope="col">{zh ? 'FogTotal 中位数' : 'Median FogTotal'}</th><th scope="col">{zh ? '独立单次 p50' : 'Independent p50'}</th><th scope="col">{zh ? '薄遮挡 T MAE' : 'Thin-hit T MAE'}</th></tr></thead>
+      <tbody>{rows.map(({ key, label }) => <tr class:list={{ 'repair-row': key === 'FusedHalfRepairN' }}><th scope="row">{label}</th><td>{profiles[key].authorMedianMs.toFixed(3)} ms</td><td>{profiles[key].independentP50Ms.toFixed(3)} ms</td><td>{mae(profiles[key].thinHitTMAE)}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <p class="repair-caption">{zh ? '每档四次试验，各取 p50，再取中位数。独立组每档一次，单列。误差对照是检查过 256→512→1024 收敛的同模型 Full1024；预设薄遮挡 T MAE 上限 0.05。' : 'Each profile contributes four trial p50s to the median. The separate independent block ran each profile once. Quality uses a matched Full1024 reference with checked 256→512→1024 convergence and a predeclared thin-hit T MAE limit of 0.05.'}</p>
+  <details>
+    <summary>{zh ? '查看配对数据与质量门槛' : 'See paired timing and the quality threshold'}</summary>
+    <figure class="repair-figure">
+      <div class="repair-pan" tabindex="0" role="region" aria-label={zh ? '质量与成本图，可横向滚动' : 'Quality and cost figure, horizontally scrollable'}>
+        <a href={costFigure}><img src={costFigure} width={figures.costQuality.width} height={figures.costQuality.height} loading="lazy" alt={zh ? '作者四组及独立一组的 FogTotal、薄遮挡透射率 MAE 和配对差' : 'FogTotal, thin-hit transmittance MAE and paired differences from the four author blocks and the independent block'} /></a>
+      </div>
+    </figure>
+  </details>
+  <p class="repair-caption">{zh ? '本轮有 ' : 'This fixture reintegrated '}{quality.repairPixels}{zh ? ' 个像素实际补算，约占画面的 ' : ' pixels, about '}{quality.repairCoveragePercent.toFixed(3)}%{zh ? '。结果只覆盖该设备、固定场景和 Vulkan 雾通道区间。更密集的回退负载、整帧耗时和其他设备仍待验证；Full／High 保持默认。' : ' of the image. The result covers this device, fixed fixture and Vulkan fog span. Denser fallback workloads, whole-frame timing and other devices remain open. Full/High stays the default.'}</p>
+  <div class="repair-links">
+    <a class="button button-outline" href={sourceBase + 'docs/mobile-fog/CASE.' + lang + '.md'}>{zh ? '公开案例与方法' : 'Public case and method'} ↗</a>
+    <a href={sourceBase + 'Plugins/UEFog/Shaders/Private/UEFogMobileRepair.usf'}>{zh ? '查看补算着色器' : 'Read the repair shader'} ↗</a>
+    <a href={media + 'results.json'}>{zh ? '精简数据与来源' : 'Compact data and provenance'} ↗</a>
+  </div>
+</section>
+
+<style>
+  .repair-section { padding-block: clamp(2.5rem, 6vw, 4.75rem); border-block-start:1px solid var(--line); }
+  .repair-section h2 { max-width:24ch; margin:.5rem 0 .8rem; }
+  .repair-section:lang(zh) h2 { max-width:unset; }
+  .repair-lede { max-width:72ch; }
+  .repair-caption, figcaption { color:var(--muted); font-size:.875rem; }
+  .repair-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; margin:1.5rem 0; }
+  .repair-metrics > div { min-width:0; padding:1rem 1.15rem; background:var(--surface); border:1px solid var(--line); border-radius:.65rem; }
+  .repair-metrics dt { color:var(--muted); font-size:.85rem; }
+  .repair-metrics dd { margin:.22rem 0 0; }
+  .repair-metrics strong { display:block; font-variant-numeric:tabular-nums; font-size:clamp(1.6rem,3vw,2.45rem); line-height:1.2; }
+  .repair-metrics small { display:block; margin-top:.4rem; color:var(--muted); }
+  .repair-figure { margin:1.1rem 0; }
+  .repair-pan { overflow-x:auto; border:1px solid var(--line); border-radius:.7rem; }
+  .repair-pan:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
+  .repair-pan a { display:block; }
+  .repair-pan img { display:block; width:100%; min-width:680px; max-width:none; height:auto; }
+  figcaption { margin-top:.5rem; }
+  .repair-method { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.75rem; margin:1.75rem 0 1.1rem; }
+  .repair-method h3 { margin-bottom:.45rem; }
+  .repair-method p { margin:0; }
+  .repair-row td, .repair-row th { font-weight:700; }
+  .repair-links { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem 1.25rem; margin-top:1.1rem; }
+  .repair-section details { margin-block:1rem; }
+  @media (max-width:650px) {
+    .repair-metrics, .repair-method { grid-template-columns:1fr; }
+    .repair-method { gap:1rem; }
+  }
+</style>

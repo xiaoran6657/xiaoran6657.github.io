@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "https://github.com/xiaoran6657/UEFogLab",
+    "commit": "866e1352bbeb30aa0f116540739a33d91ba540cd",
+    "results": "docs/mobile-fog/results.json"
+  },
+  "files": [
+    {
+      "path": "media/uefoglab/m8-mobile-fog/results.json",
+      "bytes": 4086,
+      "sha256": "890592f4e3fe2bef0cb6c2c317287e71737844da6fdfc19bcdf50607bea9ff1f"
+    },
+    {
+      "path": "media/uefoglab/m8-mobile-fog/thinstripe-gpu-crop.png",
+      "bytes": 76314,
+      "sha256": "7f5091212e92f17cdc90baf183cef82d724241430d16f011907a357506edafeb",
+      "width": 1800,
+      "height": 790
+    },
+    {
+      "path": "media/uefoglab/m8-mobile-fog/repair-cost-quality.png",
+      "bytes": 174196,
+      "sha256": "aa9bc4d45b11e56fdcd6a685f844673e1d9e06e7aee4d7e35ba6daf827c47ea1",
+      "width": 2449,
+      "height": 899
+    }
+  ]
+}

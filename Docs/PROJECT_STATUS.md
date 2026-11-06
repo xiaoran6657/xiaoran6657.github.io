@@ -1,6 +1,12 @@
 # 项目状态
 
-更新：2026-10-28
+更新：2026-11-06
+
+## UEFogLab：薄遮挡补算
+
+- 中英作品页和首页／作品列表的 UEFogLab 入口新增移动端案例。两张原始派生图和精简数据固定到公开源码提交，原桌面动态片和早期 Uniform 对照继续保留。
+- 在 MEIZU21 的固定 SmoothNoise ThinStripe，同 APK 的局部补算 FogTotal 为 1.396 ms，FullN 为 3.366 ms；薄遮挡透射率 MAE 从原 Half 的 0.3912 降至 1.63×10⁻⁵。Full／High 仍是默认。该数字限于此设备、固定场景和雾通道。
+- 本地 `npm run verify` 通过；静态校验覆盖双语锚点、固定源码链接、三份新增数据／媒体的 SHA-256，以及原动态播放器。另用 Edge 检查中英 1440px／390px 布局、图表横滚和语言切换保留章节锚点。页面随 main 工作流发布，实际部署状态见 [Actions](https://github.com/xiaoran6657/xiaoran6657.github.io/actions/workflows/deploy.yml)。
 
 ## 当前交付
 

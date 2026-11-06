@@ -16,8 +16,8 @@ export const uefoglab = {
     notice: 'https://github.com/xiaoran6657/UEFogLab/blob/v0.1.0-preview.1/NOTICE.md',
   },
   summary: {
-    zh: '局部雾积分、S/T 重建与可复现的质量和成本。固定真机场景中，Half 积分更便宜，但重建使总雾成本更高；Full64 保持默认。',
-    en: 'Local fog integration, S/T reconstruction, and reproducible quality and cost. Half integration is cheaper in the measured mobile fixture, while reconstruction raises total fog cost. Full64 stays the default.',
+    zh: 'UE 局部雾与深度引导重建。在 MEIZU21 的固定薄遮挡场景中，只补算回退像素，恢复薄遮挡质量，雾通道比同包全分辨率低 58.5%。',
+    en: 'Local fog and depth-guided reconstruction in UE. In a fixed MEIZU21 thin-occluder test, reintegrating fallback pixels restored quality and reduced fog GPU time by 58.5% versus full resolution in the same APK.',
   },
   subtitle: { zh: '局部雾积分与深度引导重建', en: 'Local fog integration & depth-guided reconstruction' },
   status: { zh: 'MIT · 固定夹具实验', en: 'MIT · Fixed-fixture study' },

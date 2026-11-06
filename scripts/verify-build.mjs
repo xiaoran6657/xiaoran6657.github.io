@@ -159,3 +159,41 @@ for (const lang of ['zh','en']) {
   assert.equal([...html.matchAll(/<video\b/g)].length, 1);
 }
 console.log('Verified M6 continuous-motion edition, source identity, 2 media hashes and bilingual single-player replacement.');
+
+const repairPath = 'media/uefoglab/m8-mobile-fog/';
+const repair = JSON.parse(await readFile(join(root, repairPath, 'manifest.json'), 'utf8'));
+const repairPin = JSON.parse(await readFile('src/data/uefoglab-mobile-source.json', 'utf8'));
+const repairDataBytes = await readFile(join(root, repairPath, 'results.json'));
+assert(repairDataBytes.equals(await readFile('src/data/uefoglab-mobile-results.json')), 'M8 public data differs from the rendered data');
+assert.deepEqual(repair.source, repairPin);
+assert.equal(repair.source.repository, 'https://github.com/xiaoran6657/UEFogLab');
+assert.match(repair.source.commit, /^[0-9a-f]{40}$/);
+const repairData = JSON.parse(repairDataBytes);
+assert.equal(repairData.experiment, 'M8-REPAIR-02R');
+assert.equal(repairData.timing.authorTrials, 16);
+assert.equal(repairData.timing.independentTrials, 4);
+assert.equal(repairData.timing.diagnosticsEnabled, false);
+assert.equal(repairData.quality.allRepairBudgetsPassed, true);
+assert.equal(repairData.quality.originalHalfThinBudgetPassed, false);
+assert.deepEqual(repair.files.map(file => file.path).sort(), ['repair-cost-quality.png', 'results.json', 'thinstripe-gpu-crop.png'].map(name => repairPath + name));
+for (const asset of repair.files) {
+  const bytes = await readFile(join(root, asset.path));
+  assert.equal(bytes.length, asset.bytes, asset.path + ': M8 bytes');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256, asset.path + ': M8 SHA');
+  if (asset.path.endsWith('.png')) {
+    assert.equal(bytes.readUInt32BE(16), asset.width);
+    assert.equal(bytes.readUInt32BE(20), asset.height);
+  }
+}
+for (const lang of ['zh','en']) {
+  const html = await readFile(join(root,lang,'projects/uefoglab/index.html'),'utf8');
+  const before = 'href="' + repair.source.repository + '/blob/' + repair.source.commit + '/';
+  assert.equal([...html.matchAll(/id="mobile-repair"/g)].length, 1);
+  assert(html.includes(before + 'docs/mobile-fog/CASE.' + lang + '.md"'));
+  assert(html.includes(before + 'Plugins/UEFog/Shaders/Private/UEFogMobileRepair.usf"'));
+  assert(html.includes('href="/' + repairPath + 'results.json"'));
+  for (const token of ['3.366', '1.396', '−58.5%', '0.3912', '1.63×10⁻⁵', '0.011%', 'EARLIER UNIFORM MOBILE BASELINE']) {
+    assert(html.includes(token), lang + ' M8 missing ' + token);
+  }
+}
+console.log('Verified M8 mobile repair, matched-source pin, mirrored results and 2 figures on both locales.');
