@@ -16,8 +16,8 @@ export const uefoglab = {
     notice: 'https://github.com/xiaoran6657/UEFogLab/blob/v0.1.0-preview.1/NOTICE.md',
   },
   summary: {
-    zh: 'UE 局部雾与深度引导重建。在 MEIZU21 的固定薄遮挡场景中，只补算回退像素，恢复薄遮挡质量，雾通道比同包全分辨率低 58.5%。',
-    en: 'Local fog and depth-guided reconstruction in UE. In a fixed MEIZU21 thin-occluder test, reintegrating fallback pixels restored quality and reduced fog GPU time by 58.5% versus full resolution in the same APK.',
+    zh: 'UE 局部雾与深度引导重建。在 MEIZU21 的固定薄遮挡场景中，局部补算恢复了画质，雾通道比同包全分辨率少用 58.5% 的时间。高覆盖率复测测到了成本反转。',
+    en: 'Local fog and depth-guided reconstruction in UE. In a fixed MEIZU21 thin-occluder test, local reintegration restored quality and reduced fog GPU time by 58.5% versus full resolution in the same APK. A higher-coverage follow-up found where the advantage reversed.',
   },
   subtitle: { zh: '局部雾积分与深度引导重建', en: 'Local fog integration & depth-guided reconstruction' },
   status: { zh: 'MIT · 固定夹具实验', en: 'MIT · Fixed-fixture study' },

@@ -197,3 +197,47 @@ for (const lang of ['zh','en']) {
   }
 }
 console.log('Verified M8 mobile repair, matched-source pin, mirrored results and 2 figures on both locales.');
+
+const widePath = 'media/uefoglab/m8-repair-wide/';
+const wide = JSON.parse(await readFile(join(root, widePath, 'manifest.json'), 'utf8'));
+const widePin = JSON.parse(await readFile('src/data/uefoglab-mobile-wide-source.json', 'utf8'));
+const wideBytes = await readFile(join(root, widePath, 'results.json'));
+assert(wideBytes.equals(await readFile('src/data/uefoglab-mobile-wide-results.json')));
+assert.deepEqual(wide.source, widePin);
+assert.equal(widePin.repository, repairPin.repository);
+assert.match(widePin.commit, /^[0-9a-f]{40}$/);
+assert.notEqual(widePin.commit, repairPin.commit);
+assert.equal(widePin.results, 'docs/mobile-fog/wide-results.json');
+assert.deepEqual(wide.files.map(asset => asset.path).sort(), ['cost-quality.png', 'results.json'].map(name => widePath + name));
+for (const asset of wide.files) {
+  const bytes = await readFile(join(root, asset.path));
+  assert.equal(bytes.length, asset.bytes, asset.path + ': WIDE bytes');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256, asset.path + ': WIDE SHA');
+  if (asset.path.endsWith('.png')) {
+    assert.equal(bytes.readUInt32BE(16), asset.width);
+    assert.equal(bytes.readUInt32BE(20), asset.height);
+  }
+}
+const wideData = JSON.parse(wideBytes);
+assert.equal(wideData.experiment, 'M8-REPAIR-WIDE');
+assert.equal(wideData.intermediateMeasurements, 0);
+assert.equal(wideData.timing.authorTrials, 27);
+assert.equal(wideData.timing.independentTrials, 9);
+assert.equal(wideData.timing.diagnosticsEnabled, false);
+assert.deepEqual(wideData.fixtures.map(row => row.positiveWorkPixels), [15360, 220106, 379914]);
+for (const row of wideData.fixtures) {
+  assert(row.profiles.FullN.qualityPassed && row.profiles.FusedHalfRepairN.qualityPassed);
+  assert(!row.profiles.FusedHalfGN.qualityPassed);
+  for (const ratio of Object.values(row.repairToFullRatio)) {
+    assert(row.fixture === 'RepairCoverageWide712' ? ratio > wideData.timing.parityRatio : ratio <= wideData.timing.marginRatio);
+  }
+}
+for (const lang of ['zh','en']) {
+  const html = await readFile(join(root,lang,'projects/uefoglab/index.html'),'utf8');
+  assert.equal([...html.matchAll(/id="mobile-repair-coverage"/g)].length, 1);
+  assert(html.includes('href="' + widePin.repository + '/blob/' + widePin.commit + '/docs/mobile-fog/CASE.' + lang + '.md"'));
+  for (const token of ['19.70%', '34.00%', '78.44%', '79.13%', '104.39%', '104.49%', widePath + 'cost-quality.png', widePath + 'results.json']) {
+    assert(html.includes(token), lang + ' WIDE missing ' + token);
+  }
+}
+console.log('Verified WIDE coverage endpoints, the separate source pin, mirrored results and original figure on both locales.');

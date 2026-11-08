@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "https://github.com/xiaoran6657/UEFogLab",
+    "commit": "264f52d6ac0693387800d29621be71fb83fbdf42",
+    "results": "docs/mobile-fog/wide-results.json"
+  },
+  "files": [
+    {
+      "path": "media/uefoglab/m8-repair-wide/results.json",
+      "bytes": 10343,
+      "sha256": "9bac0df1a5cf28c032a8c0f3b76052ee3d62ad8f93d831437ad88de73ed580a7"
+    },
+    {
+      "path": "media/uefoglab/m8-repair-wide/cost-quality.png",
+      "bytes": 140349,
+      "sha256": "b699bc2635cb8c12f9deeb5f8377959b185b7fa47392c0b47b7628d20672483d",
+      "width": 2000,
+      "height": 1344
+    }
+  ]
+}

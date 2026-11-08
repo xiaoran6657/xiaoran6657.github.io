@@ -2,6 +2,8 @@
 import type { Lang } from '../data/profile';
 import results from '../data/uefoglab-mobile-results.json';
 import source from '../data/uefoglab-mobile-source.json';
+import wide from '../data/uefoglab-mobile-wide-results.json';
+import wideSource from '../data/uefoglab-mobile-wide-source.json';
 
 const { lang } = Astro.props as { lang: Lang };
 const zh = lang === 'zh';
@@ -10,6 +12,10 @@ const media = '/media/uefoglab/m8-mobile-fog/';
 const crop = media + 'thinstripe-gpu-crop.png';
 const costFigure = media + 'repair-cost-quality.png';
 const sourceBase = source.repository + '/blob/' + source.commit + '/';
+const wideMedia = '/media/uefoglab/m8-repair-wide/';
+const wideFigure = wideMedia + 'cost-quality.png';
+const wideSourceBase = wideSource.repository + '/blob/' + wideSource.commit + '/';
+const percent = (fraction: number) => (100 * fraction).toFixed(2) + '%';
 const reduction = timing.repairReductionPercent.toFixed(1);
 const penalty = timing.pairedMedianVsHalfMs.toFixed(3);
 const full = profiles.FullN.authorMedianMs.toFixed(3);
@@ -65,12 +71,40 @@ const rows = [
       </div>
     </figure>
   </details>
-  <p class="repair-caption">{zh ? '本轮有 ' : 'This fixture reintegrated '}{quality.repairPixels}{zh ? ' 个像素实际补算，约占画面的 ' : ' pixels, about '}{quality.repairCoveragePercent.toFixed(3)}%{zh ? '。结果只覆盖该设备、固定场景和 Vulkan 雾通道区间。更密集的回退负载、整帧耗时和其他设备仍待验证；Full／High 保持默认。' : ' of the image. The result covers this device, fixed fixture and Vulkan fog span. Denser fallback workloads, whole-frame timing and other devices remain open. Full/High stays the default.'}</p>
+  <p class="repair-caption">{zh ? '稀疏夹具有 ' : 'The sparse fixture reintegrated '}{quality.repairPixels}{zh ? ' 个像素实际补算，约占画面的 ' : ' pixels, about '}{quality.repairCoveragePercent.toFixed(3)}%{zh ? '。结果覆盖本设备、本夹具和 Vulkan 雾通道。默认档位为 Full／High。' : ' of the image. The result covers this device, fixture and Vulkan fog interval. Full/High is the default.'}</p>
   <div class="repair-links">
     <a class="button button-outline" href={sourceBase + 'docs/mobile-fog/CASE.' + lang + '.md'}>{zh ? '公开案例与方法' : 'Public case and method'} ↗</a>
     <a href={sourceBase + 'Plugins/UEFog/Shaders/Private/UEFogMobileRepair.usf'}>{zh ? '查看补算着色器' : 'Read the repair shader'} ↗</a>
     <a href={media + 'results.json'}>{zh ? '精简数据与来源' : 'Compact data and provenance'} ↗</a>
   </div>
+
+  <section class="repair-wide" id="mobile-repair-coverage" aria-labelledby="mobile-repair-coverage-title">
+    <h3 id="mobile-repair-coverage-title">{zh ? '补算负载升高后，收益在哪两档之间反转？' : 'Where did the timing advantage reverse?'}</h3>
+    <p>{zh ? 'WIDE 使用另一份 APK 在同一台 MEIZU21 上测试。三档各自在同场景内配对。两档宽夹具保持同样的细条列和遮挡深度，只改变细条高度。覆盖率按实际执行密度循环的像素计算。' : 'WIDE used a separate APK on the same MEIZU21, with matched profiles within each fixture. The two wide fixtures kept the same stripe columns and occluder depth while varying height. Coverage counts pixels that executed the density loop.'}</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label={zh ? '补算覆盖率和雾通道耗时表，可横向滚动' : 'Reintegration coverage and fog GPU timing, horizontally scrollable'}>
+      <table>
+        <caption>{zh ? '同包同档 FogTotal。每条路径在每档有三次作者试验和一次独立试验。' : 'Matched-fixture FogTotal in one APK. Each profile has three author trials and one independent trial per fixture.'}</caption>
+        <thead><tr><th scope="col">{zh ? '补算覆盖率' : 'Coverage'}</th><th scope="col">{zh ? 'FullN → 修复' : 'FullN → repair'}</th><th scope="col">{zh ? '作者比值' : 'Author ratio'}</th><th scope="col">{zh ? '独立比值' : 'Indep. ratio'}</th></tr></thead>
+        <tbody>{wide.fixtures.map(row => <tr>
+          <th scope="row">{row.positiveWorkPercent.toFixed(2)}%</th>
+          <td>{row.profiles.FullN.authorMedianMs.toFixed(3)} → {row.profiles.FusedHalfRepairN.authorMedianMs.toFixed(3)} ms</td>
+          <td>{percent(row.repairToFullRatio.author)}</td>
+          <td>{percent(row.repairToFullRatio.independent)}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p class="repair-caption">{zh ? '耗时为作者组的 trial p50 中位数，比值为修复／FullN。19.70% 档达到 10% 耗时余量，34.00% 档的四组配对均慢于 FullN。两者是实测端点，中间高度待测。细条高度同时改变遮挡和光程。三档的 FullN 和修复均通过同档画质门槛，原 Half 的薄条透射率 MAE 均超过 0.05。' : 'Times are author medians of trial p50s. Ratios divide repair time by FullN time. The 19.70% fixture met the 10% timing margin. At 34.00%, repair took longer than FullN in all four matched blocks. These are measured endpoints, with intermediate heights still unmeasured. Stripe height also changes occlusion and ray lengths. FullN and repair met each fixture’s quality budgets. Original Half exceeded the 0.05 thin-hit transmittance MAE limit in all three.'}</p>
+    <figure class="repair-figure">
+      <div class="repair-pan" tabindex="0" role="region" aria-label={zh ? 'WIDE 成本与质量图，可横向滚动' : 'WIDE cost and quality figure, horizontally scrollable'}>
+        <a href={wideFigure}><img src={wideFigure} width={wide.figure.width} height={wide.figure.height} loading="lazy" alt={zh ? '三档实测覆盖率的雾通道用时、修复与 FullN 比值、同组耗时差和薄条透射率误差。最高档修复用时超过 FullN。' : 'Fog GPU time, repair-to-FullN ratios, paired differences and thin-hit transmittance error at three measured coverages. Repair takes longer than FullN in the highest tier.'} /></a>
+      </div>
+      <figcaption>{zh ? '图中分开标示作者和独立观测。参考线标出 0.90 余量和 1.00 持平。结果覆盖这台设备的固定场景与雾通道。' : 'The figure shows author and independent observations separately. Reference lines mark the 0.90 margin and 1.00 parity. The results cover the fixed fixtures and fog interval on this device.'}</figcaption>
+    </figure>
+    <div class="repair-links">
+      <a class="button button-outline" href={wideSourceBase + 'docs/mobile-fog/CASE.' + lang + '.md'}>{zh ? '完整案例与宽夹具复现' : 'Full case and wide fixture guide'} ↗</a>
+      <a href={wideMedia + 'results.json'}>{zh ? 'WIDE 精简数据' : 'Compact WIDE results'} ↗</a>
+    </div>
+  </section>
 </section>
 
 <style>
@@ -97,8 +131,17 @@ const rows = [
   .repair-row td, .repair-row th { font-weight:700; }
   .repair-links { display:flex; align-items:center; flex-wrap:wrap; gap:.75rem 1.25rem; margin-top:1.1rem; }
   .repair-section details { margin-block:1rem; }
+  .repair-wide { margin-top:2rem; padding-top:1.25rem; border-top:1px solid var(--line); }
+  .repair-wide h3 { margin-bottom:.65rem; }
+  .repair-wide .table-wrap { max-width:52rem; overflow-x:auto; margin:1rem 0; border:1px solid var(--line); border-radius:.65rem; background:var(--surface); }
+  .repair-wide table { width:100%; border-collapse:collapse; font-size:.875rem; font-variant-numeric:tabular-nums; }
+  .repair-wide caption { padding:.65rem .8rem; text-align:left; color:var(--muted); }
+  .repair-wide th, .repair-wide td { padding:.55rem .8rem; text-align:left; border-top:1px solid var(--line); }
+  .repair-wide td { white-space:nowrap; }
+  .repair-wide .table-wrap:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
   @media (max-width:650px) {
     .repair-metrics, .repair-method { grid-template-columns:1fr; }
     .repair-method { gap:1rem; }
+    .repair-wide th, .repair-wide td { padding:.45rem .35rem; }
   }
 </style>
