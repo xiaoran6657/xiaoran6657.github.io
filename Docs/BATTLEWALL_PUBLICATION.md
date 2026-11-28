@@ -17,3 +17,9 @@
 
 - 双端画面来自相同源帧，保留本地多人联机语境，不虚构 Host/Client 归属。
 - 四项贡献各补充问题背景、处理流程、3–4 项实现工作、具体场景及取舍。没有公开原始实现代码或面试材料。
+
+## 地面 AI 寻路双端录屏（2026-11-28）
+
+- Unity 2022.3.45f1c1 Win64 Mono Development，两个独立 Player 通过同机回环进入 GroundAIPathfinding，叠加 BattleWallEnvironment。左侧 Host，右侧 Client，固定机位分别取自两个游戏窗口。
+- 录制夹具经实际体素编辑入口建墙，记录近战改路绕过低墙。同一场次切换到高墙，Boss 由原有 HTN 和冲撞逻辑打出开口，此后夹具给 Boss 指定继续前进的目标。近战绕行和 Boss 通过开口均观察到两端推进及到达。
+- 成片只同步并排、裁掉边缘调试界面、去掉两个过程之间的重置。原速、无音轨、无字幕或新增叠层。案例媒体清单位于 `public/media/battlewall-ground-ai/manifest.json`。

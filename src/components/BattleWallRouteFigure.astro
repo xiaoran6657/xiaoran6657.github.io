@@ -1,0 +1,103 @@
+---
+import type { Lang } from '../data/profile';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+---
+<figure class="route-figure">
+  <div class="route-map" aria-hidden="true">
+    <span class="route-map-title">{zh ? '体素建墙后的路线' : 'Route after a voxel wall is placed'}</span>
+    <span class="old-route"></span>
+    <span class="new-route"></span>
+    <span class="route-wall"></span>
+    <span class="route-dot start"></span>
+    <span class="route-dot end"></span>
+    <span class="route-label start-label">{zh ? '机器人' : 'Robot'}</span>
+    <span class="route-label wall-label">{zh ? '新建方块' : 'Placed block'}</span>
+    <span class="route-label end-label">{zh ? '继续前进' : 'Onward'}</span>
+  </div>
+  <figcaption>
+    <span class="route-legend" aria-hidden="true">
+      <span><i class="key old-key"></i>{zh ? '旧路线' : 'Previous route'}</span>
+      <span><i class="key new-key"></i>{zh ? '更新路线' : 'Updated route'}</span>
+    </span>
+    <span>{zh ? '路线示意图。新路线绕开旧路线上的方块。' : 'Schematic. The updated route goes around the block across the previous route.'}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .route-figure {
+    --map-bg: #182624;
+    --map-grid: #30433c;
+    --map-text: #eff4eb;
+    --map-muted: #c3cec3;
+    --previous: #aebbab;
+    --updated: #d4fc5a;
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .route-map {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    min-height: 200px;
+    background-color: var(--map-bg);
+    background-image: linear-gradient(var(--map-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--map-grid) 1px, transparent 1px);
+    background-size: 1.6rem 1.6rem;
+    color: var(--map-text);
+    font-size: .8rem;
+    font-weight: 600;
+  }
+  .route-map-title, .route-map > span:not(.route-map-title) {
+    position: absolute;
+  }
+  .route-map-title {
+    inset: .85rem auto auto 1rem;
+    color: var(--map-muted);
+  }
+  .old-route { inset: 65% 16% auto; border-top: 2px dashed var(--previous); }
+  .new-route { inset: 32% 16% 35%; border: 3px solid var(--updated); border-bottom: 0; border-radius: 5px 5px 0 0; }
+  .route-wall {
+    left: 50%;
+    top: 65%;
+    width: 16%;
+    height: 22%;
+    transform: translate(-50%, -50%);
+    border: 1px solid #ffbb96;
+    border-radius: 3px;
+    background: repeating-linear-gradient(135deg, #754e3d 0 5px, #945940 5px 7px);
+  }
+  .route-dot {
+    top: 65%;
+    width: .8rem;
+    height: .8rem;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--updated);
+    border-radius: 50%;
+    background: var(--map-bg);
+  }
+  .start, .start-label { left: 16%; }
+  .end, .end-label { left: 84%; }
+  .end { background: var(--updated); }
+  .route-label { top: 82%; transform: translateX(-50%); white-space: nowrap; }
+  .wall-label { left: 50%; }
+  figcaption {
+    display: grid;
+    gap: .35rem;
+    padding: .75rem 1rem;
+    color: var(--muted);
+    font-size: .8rem;
+    line-height: 1.55;
+  }
+  .route-legend, .route-legend span { display: flex; align-items: center; }
+  .route-legend { flex-wrap: wrap; gap: .25rem 1.2rem; }
+  .route-legend span { gap: .4rem; }
+  .key { width: 1rem; }
+  .old-key { border-top: 2px dashed var(--muted); }
+  .new-key { border-top: 3px solid light-dark(#587400, #d4fc5a); }
+</style>

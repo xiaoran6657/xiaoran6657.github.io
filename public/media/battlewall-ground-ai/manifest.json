@@ -1,0 +1,24 @@
+{
+  "captureDate": "2026-11-28",
+  "source": "BattleWall two-player capture in a dedicated pathfinding scene",
+  "views": [
+    "Host",
+    "Client"
+  ],
+  "width": 1920,
+  "height": 440,
+  "fps": 30,
+  "frameCount": 464,
+  "files": [
+    {
+      "path": "media/battlewall-ground-ai/dual-gameplay.mp4",
+      "bytes": 2958662,
+      "sha256": "c768351f3fcd81b11a5cc27913c5d40c8f5318924adf65f6c4c667cd23565bf1"
+    },
+    {
+      "path": "media/battlewall-ground-ai/dual-gameplay.jpg",
+      "bytes": 52165,
+      "sha256": "7e38ccd73c9e37408076ec901dc497d5ac0ce97e22aeb2aa4f645e4495e7951f"
+    }
+  ]
+}

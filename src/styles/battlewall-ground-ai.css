@@ -1,0 +1,184 @@
+.ground-ai-hero {
+  display: grid;
+  grid-template-columns: 1.05fr minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  margin-block: 2.5rem 1rem;
+}
+
+.ground-ai-hero .eyebrow { margin-top: 0; }
+.ground-ai-hero h1 { font-size: clamp(2.25rem, 4.7vw, 4.1rem); }
+.ground-ai-hero .button { margin-top: 1.45rem; text-align: center; }
+.ground-ai-demo { padding-bottom: clamp(2.75rem, 6vw, 4.5rem); }
+.ground-ai-demo h2 { margin-bottom: 1rem; }
+.ground-ai-demo .video-frame video { aspect-ratio: 48 / 11; }
+.ground-ai-body { border-top: 1px solid var(--line); padding-top: 2.25rem; }
+.ground-ai-body .case-toc { gap: .2rem; }
+.ground-ai-body .case-toc a { padding-block: .4rem; }
+.ground-ai-role { max-width: 68ch; }
+.ground-ai-role h2 { font-size: 1.35rem; margin-bottom: .6rem; }
+.ground-ai-role p { color: var(--muted); }
+
+.ground-ai-section { padding-top: clamp(2.75rem, 6vw, 4.5rem); }
+.ground-ai-section h2 { margin-block: 0 1rem; text-wrap: wrap; }
+.ground-ai-section > p { max-width: 72ch; }
+.ground-ai-subsection { margin-block: 1.75rem .65rem; text-wrap: wrap; }
+.ground-ai-section > .ground-ai-reading-note {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: .95rem;
+}
+.ground-ai-outcomes > div {
+  display: grid;
+  grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr);
+  gap: .5rem 1.2rem;
+}
+.ground-ai-outcomes dd { margin: 0; }
+.ground-ai-workflow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem 2.5rem;
+  margin-block: 1.3rem;
+  padding-inline-start: 1.6rem;
+}
+.ground-ai-workflow li::marker { font-weight: 650; color: light-dark(#486300, #d4fc5a); }
+.ground-ai-workflow p { margin-top: .35rem; color: var(--muted); font-size: .95rem; }
+.ground-ai-benchmark {
+  width: 100%;
+  margin-top: 1.4rem;
+  border: 1px solid var(--line);
+  border-collapse: collapse;
+  background: var(--surface);
+  text-align: start;
+  font-size: .94rem;
+  line-height: 1.5;
+}
+.ground-ai-benchmark caption {
+  padding-bottom: .55rem;
+  text-align: start;
+  font-weight: 650;
+}
+.ground-ai-benchmark th,
+.ground-ai-benchmark td { padding: .65rem .8rem; border-bottom: 1px solid var(--line); text-align: start; }
+.ground-ai-benchmark thead { background: var(--surface-2); }
+.ground-ai-benchmark tbody th { font-weight: 550; }
+.ground-ai-benchmark td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.ground-ai-clearance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin: 1.35rem 0 0;
+}
+
+.clearance-diagram {
+  position: relative;
+  min-height: 6.5rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: #182624;
+  background-image: linear-gradient(#30433c 1px, transparent 1px),
+    linear-gradient(90deg, #30433c 1px, transparent 1px);
+  background-size: 1rem 1rem;
+}
+.clearance-wall, .clearance-sweep, .clearance-centerline { position: absolute; }
+.clearance-wall {
+  inset: 10% 25% 48% 47%;
+  border: 1px solid #ffbb96;
+  background: repeating-linear-gradient(135deg, #754e3d 0 5px, #945940 5px 7px);
+}
+.clearance-sweep {
+  inset: 41% 10% 22%;
+  border: 1px solid #d4fc5a;
+  border-radius: 2rem;
+  background: rgb(212 252 90 / 20%);
+}
+.clearance-centerline { inset: 60% 17% auto; border-top: 2px dashed #edf5e7; }
+.ground-ai-clearance figcaption { display: grid; gap: .3rem; }
+.ground-ai-clearance figcaption span { color: var(--muted); font-size: .9rem; }
+
+.ground-ai-result,
+.ground-ai-timeline {
+  margin: 1.35rem 0 0;
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.ground-ai-result {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, .45fr) minmax(0, 1.55fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.ground-ai-result > strong,
+.ground-ai-timeline figcaption strong {
+  color: light-dark(#486300, #d4fc5a);
+  font-size: clamp(1.75rem, 3.45vw, 2.65rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+}
+
+.ground-ai-result h3 { font-size: 1.05rem; text-wrap: wrap; }
+.ground-ai-result p, .ground-ai-timeline p { margin-top: .45rem; color: var(--muted); font-size: .95rem; }
+.ground-ai-timeline figcaption { display: grid; gap: .55rem; }
+.ground-ai-timeline figcaption span { color: var(--muted); font-size: .9rem; }
+.ground-ai-timeline ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.15rem 0;
+  padding: 0;
+  list-style: none;
+}
+.ground-ai-timeline li {
+  position: relative;
+  border-top: 2px solid var(--line);
+  padding: .75rem .65rem 0 0;
+}
+.ground-ai-timeline li::before {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: light-dark(#587400, #d4fc5a);
+  content: "";
+}
+.ground-ai-timeline li strong { font-variant-numeric: tabular-nums; }
+.ground-ai-timeline li span { display: block; color: var(--muted); font-size: .86rem; line-height: 1.5; }
+.ground-ai-scope { margin: 1.4rem 0 0; }
+.ground-ai-scope > div { border-top: 1px solid var(--line); padding-block: .9rem; }
+.ground-ai-scope dt { font-weight: 650; }
+.ground-ai-scope dd { margin: .3rem 0 0; color: var(--muted); }
+.ground-ai-back { margin-block: 1rem; text-decoration: underline; }
+.ground-ai-sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .ground-ai-hero { grid-template-columns: 1fr; gap: 1.6rem; }
+  .ground-ai-hero > figure { max-width: 40rem; width: 100%; }
+}
+
+@media (max-width: 600px) {
+  .ground-ai-hero { margin-top: 1.6rem; }
+  .ground-ai-result, .ground-ai-clearance { grid-template-columns: 1fr; gap: .6rem; }
+  .ground-ai-outcomes > div, .ground-ai-workflow { grid-template-columns: 1fr; }
+  .ground-ai-benchmark { font-size: .83rem; }
+  .ground-ai-benchmark th, .ground-ai-benchmark td { padding: .55rem .45rem; }
+}
+
+@media (max-width: 380px) {
+  .ground-ai-timeline li strong { font-size: .86rem; }
+}

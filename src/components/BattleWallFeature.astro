@@ -1,5 +1,6 @@
 ---
 import { battlewall } from '../data/battlewall';
+import { groundAiCase, groundAiPath } from '../data/battlewall-ground-ai';
 import type { Lang } from '../data/profile';
 const { lang } = Astro.props as { lang: Lang };
 const zh = lang === 'zh';
@@ -12,7 +13,11 @@ const href = '/' + lang + '/projects/battlewall/';
     <p class="feature-subtitle">{battlewall.subtitle[lang]}</p>
     <p>{battlewall.summary[lang]}</p>
     <div class="tag-row"><span>Unity / C#</span><span>Entitas ECS</span><span>Netcode</span><span>Input System</span></div>
-    <a class="button button-dark" href={href}>{zh ? '查看参与工作与演示' : 'Contributions & demo'} <span aria-hidden="true">↗</span></a>
+    <p class="ground-ai-feature-summary">{groundAiCase.summary[lang]}</p>
+    <div class="battlewall-links">
+      <a class="button button-dark" href={href}>{zh ? '查看参与工作与演示' : 'Contributions & demo'} <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href={'/' + lang + '/' + groundAiPath}>{groundAiCase.link[lang]} <span aria-hidden="true">→</span></a>
+    </div>
   </div>
   <a class="feature-media" href={href} aria-label={zh ? '查看 BattleWall 游戏演示' : 'View the BattleWall gameplay demo'}>
     <div class="media-toolbar"><span>BATTLEWALL</span><span>GAMEPLAY</span></div>
@@ -20,3 +25,18 @@ const href = '/' + lang + '/projects/battlewall/';
     <div class="media-caption"><span>{zh ? '角色 · 载具 · 多人联机' : 'Characters · Vehicles · Multiplayer'}</span><span>{zh ? '参与开发' : 'Development contribution'}</span></div>
   </a>
 </article>
+
+<style>
+  .ground-ai-feature-summary {
+    border-left: 2px solid light-dark(#637f18, #b7d957);
+    padding-left: .8rem;
+  }
+  .battlewall-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .85rem 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .battlewall-links .text-link { min-height: 44px; text-decoration: underline; }
+</style>

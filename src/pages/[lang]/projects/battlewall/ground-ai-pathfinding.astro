@@ -1,0 +1,250 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import BattleWallAStarExample from '../../../../components/BattleWallAStarExample.astro';
+import BattleWallRouteFigure from '../../../../components/BattleWallRouteFigure.astro';
+import { groundAiCase, groundAiEditFlow, groundAiHeuristics, groundAiOutcomes, groundAiPath } from '../../../../data/battlewall-ground-ai';
+import { languages, type Lang } from '../../../../data/profile';
+import '../../../../styles/battlewall-ground-ai.css';
+
+export function getStaticPaths() {
+  return languages.map(lang => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const zh = lang === 'zh';
+const title = groundAiCase.title[lang];
+const battleWallHref = '/' + lang + '/projects/battlewall/';
+const sections = [
+  { id: 'path-model', label: zh ? 'A* 基础与路径结果' : 'A* basics and path results' },
+  { id: 'repath', label: zh ? '体素建拆与改路' : 'Terrain edits and replanning' },
+  { id: 'clearance', label: zh ? '低墙与身体净空' : 'Low-wall clearance' },
+  { id: 'continuation', label: zh ? '长路分段接续' : 'Segmented routes' },
+  { id: 'rejoin', label: zh ? '晚加入与重连' : 'Late join and reconnect' },
+  { id: 'validation', label: zh ? '取舍与验收' : 'Tradeoffs and validation' },
+];
+const clientEvents = [
+  { time: '−39.377 ms', label: zh ? '收到续段' : 'Continuation arrives' },
+  { time: '0 ms', label: zh ? '首段实际走完' : 'First segment finishes' },
+  { time: '+0.515 ms', label: zh ? '应用续段' : 'Continuation is applied' },
+];
+---
+<Layout lang={lang} title={title + ' · BattleWall'} description={groundAiCase.summary[lang]} path={groundAiPath}>
+  <article class="ground-ai">
+    <header class="wrap case-intro ground-ai-intro">
+      <a class="back-link" href={battleWallHref + '#ground-ai'}>← BattleWall</a>
+      <div class="ground-ai-hero">
+        <div>
+          <p class="eyebrow"><span class="accent-line" aria-hidden="true"></span>{zh ? 'BattleWall · 联机 Gameplay 案例' : 'BattleWall · Multiplayer gameplay case study'}</p>
+          <h1>{title}</h1>
+          <p class="lede">{groundAiCase.summary[lang]}</p>
+          <a class="button button-dark" href="#demo">{zh ? '观看双端演示' : 'Watch both peers'} <span aria-hidden="true">↓</span></a>
+        </div>
+        <BattleWallRouteFigure lang={lang} />
+      </div>
+    </header>
+
+    <section class="wrap ground-ai-demo" id="demo" aria-labelledby="ground-ai-demo-heading">
+      <h2 id="ground-ai-demo-heading">{zh ? 'Host／Client 双端演示' : 'Host / Client gameplay'}</h2>
+      <div class="video-frame">
+        <video controls playsinline preload="none" width="1920" height="440"
+          poster="/media/battlewall-ground-ai/dual-gameplay.jpg"
+          aria-label={zh ? '双端游戏录屏，左侧为 Host，右侧为 Client' : 'Gameplay recording, Host on the left and Client on the right'}>
+          <source src="/media/battlewall-ground-ai/dual-gameplay.mp4" type="video/mp4" />
+          <a href="/media/battlewall-ground-ai/dual-gameplay.mp4">{zh ? '打开演示视频' : 'Open the gameplay video'}</a>
+        </video>
+      </div>
+    </section>
+
+    <div class="wrap case-layout ground-ai-body">
+      <nav class="case-toc" aria-label={zh ? '案例目录' : 'Case study contents'}>
+        {sections.map(section => <a href={'#' + section.id}>{section.label}</a>)}
+      </nav>
+      <div class="case-body">
+        <div class="ground-ai-role">
+          <h2>{zh ? '我在项目中的工作' : 'My role'}</h2>
+          <p>{zh
+            ? 'BattleWall 是团队开发的非开源 Unity 联机游戏。我在已有的地面 AI 上推进路径结果、动态改路和双端续段的迭代，并完成人工验收。Codex 协助实现、回归和证据整理。'
+            : 'BattleWall is a closed-source multiplayer game developed by a team in Unity. I drove work on path results, replanning after terrain edits, and route continuation across peers, and carried out manual acceptance. Codex assisted with implementation, regression checks, and evidence review.'}</p>
+        </div>
+
+        <section class="article-section ground-ai-section" id="path-model">
+          <h2>{zh ? '地面 AI 寻路的基础算法' : 'Ground AI pathfinding basics'}</h2>
+          <BattleWallAStarExample lang={lang} />
+
+          <h3 class="ground-ai-subsection">{zh ? 'BattleWall 怎样给一步计价' : 'How BattleWall prices a move'}</h3>
+          <p>{zh
+            ? 'Host 用网格原点和格距把世界坐标转换成整数行列，再用实际尺寸检查越界。游戏允许八方向移动。平地直走代价为 1，斜走为 1.414，上坡额外加正向高差的两倍。例如直走一格同时上升 0.5 米，这一步的代价是 1 + 2 × 0.5 = 2。游戏用到目标的三维直线距离作为 h。'
+            : 'The Host maps world positions to integer rows and columns using the grid origin and cell size, then checks the grid bounds. The game allows eight directions. A flat cardinal move costs 1, a diagonal costs 1.414, and uphill adds twice the elevation gain. A cardinal move that climbs 0.5 m costs 1 + 2 × 0.5 = 2. The game uses 3D straight-line distance to the goal for h.'}</p>
+          <p>{zh
+            ? '先过通行检查，再比较代价。对允许动态改路的地面单位，斜走还要检查两侧相邻格是否可走，避免从障碍角落斜穿。把 h 设为 0 时，搜索只按 g 决定下一格，这便是用来做同图对照的 Dijkstra 选点规则。'
+            : 'Traversal constraints decide which edges can be scored. For ground units that support dynamic rerouting, a diagonal also checks the two adjacent side cells to avoid cutting through an obstacle corner. With h set to 0, the search expands by g alone. That is the Dijkstra selection rule used for comparisons on the same graph.'}</p>
+
+          <h3 class="ground-ai-subsection">{zh ? '从一次搜索到路点结果' : 'From one search to a route result'}</h3>
+          <p>{zh
+            ? 'Host 在每次搜索内部按 f 选格，在不同机器人请求之间按先入先出调度，每批最多派发 17 个搜索 Job。结果返回时核对移动意图，停走、换目标或死亡后返回的旧结果会被丢弃。'
+            : 'The Host orders cells by f within each search. Across robots, it dispatches requests in FIFO order, up to 17 per batch. It checks the movement intent when results return and discards stale results after a stop, a target change, or death.'}</p>
+          <dl class="ground-ai-scope ground-ai-outcomes">
+            {groundAiOutcomes.map(outcome => <div>
+              <dt>{outcome.label[lang]}</dt>
+              <dd>{outcome.detail[lang]}</dd>
+            </div>)}
+          </dl>
+          <p class="ground-ai-reading-note">{zh
+            ? '结果分别记录原目标、搜索终点和本段末点。单段最多容纳 127 个路点，截断单独记录，所以最近可达路线也可能需要续段。'
+            : 'Each result records the requested goal, the search endpoint, and the segment endpoint. A segment can hold up to 127 waypoints. Truncation is tracked independently, so a route to the nearest reachable point can also need continuation.'}</p>
+        </section>
+
+        <section class="article-section ground-ai-section" id="repath">
+          <h2>{zh ? '从建墙到两端换路' : 'From a wall placement to a new route on both peers'}</h2>
+          <p>{zh
+            ? '可破坏地形同时有体素、渲染网格、物理碰撞体和导航占用。它们的更新时间不同。一次建墙经过下面四步。'
+            : 'Destructible terrain has voxel data, a render mesh, a physics collider, and navigation occupancy. Each updates on its own schedule. A wall placement goes through four stages.'}</p>
+          <ol class="ground-ai-workflow">
+            {groundAiEditFlow.map(step => <li>
+              <strong>{step.label[lang]}</strong>
+              <p>{step.detail[lang]}</p>
+            </li>)}
+          </ol>
+          <div class="ground-ai-result">
+            <strong>58 <span aria-hidden="true">→</span><span class="ground-ai-sr">{zh ? ' 到 ' : ' to '}</span> 4</strong>
+            <div>
+              <h3>{zh ? '一次真实建墙中的路点切换' : 'Waypoints before and after a player placed a wall'}</h3>
+              <p>{zh
+                ? '同机 Win64 IL2CPP 交付包中，玩家用库存方块建墙。两端的同一机器人都从 58 点旧路线切到相同的 4 点新路线，随后继续推进。玩家接着用镐挖掘，两端也都观察到了碰撞体更新。'
+                : 'In the local Win64 IL2CPP delivery build, a player placed a block from their inventory. Both peers saw the same robot switch from a 58-waypoint route to the same 4-waypoint route, then advance along it. Both peers also observed the collider update when the player dug with a pickaxe.'}</p>
+            </div>
+          </div>
+          <p class="ground-ai-reading-note">{zh
+            ? '58 点是改路前观察到的原路线长度。触发换路时机器人已走过其中大部分，4 点新路线从当前位置接起，去掉了原路线穿入方块的最后一边。拆墙恢复通行后，仍然有效的绕行可以继续走。'
+            : 'The 58 waypoints describe the original route. The robot had already traveled most of it when the switch happened. The 4-waypoint route began at its current position and removed the final edge crossing the block. If a wall is removed, an existing detour can continue while it remains valid.'}</p>
+        </section>
+
+        <section class="article-section ground-ai-section" id="clearance">
+          <h2>{zh ? '路点能通过，身体也得能通过' : 'The robot’s body needs room to pass'}</h2>
+          <p>{zh
+            ? '障碍靠近格子边缘时，导航格仍可能标为可走，机器人的身体却会擦到墙。净空检查沿路段扫过代表身体的胶囊体，并用实际地形碰撞体检查接触。'
+            : 'An obstacle near the edge of a cell can leave that cell walkable while the robot clips the wall. The clearance check sweeps a capsule representing the robot’s body along each segment and checks it against the terrain collider.'}</p>
+          <figure class="ground-ai-clearance">
+            <div class="clearance-diagram" aria-hidden="true">
+              <span class="clearance-wall"></span>
+              <span class="clearance-sweep"></span>
+              <span class="clearance-centerline"></span>
+            </div>
+            <figcaption>
+              <strong>{zh ? '从上方看净空' : 'Clearance from above'}</strong>
+              <span>{zh
+                ? '虚线是路线中心线，绿色带是身体扫掠的范围，斜纹是墙。中心线绕过了墙，扫掠范围仍碰到墙角。'
+                : 'The dashed centerline clears the hatched wall. The green area swept by the robot’s body still overlaps the corner.'}</span>
+            </figcaption>
+          </figure>
+          <p class="ground-ai-reading-note">{zh
+            ? '普通近战路线先按胶囊包络算出需要验证的区域，等当前碰撞体就绪，再检查起点重叠和沿路扫掠。命中后以接触点附近的局部绕行范围重搜并复检。坡面上，胶囊的倾斜也计入净空判断。'
+            : 'For an ordinary melee route, the capsule envelope defines the area to validate. Once the colliders are current, the Host checks for overlap at the start and sweeps along the route. A hit prompts a local detour search around the contact area, followed by another clearance check. The clearance test also accounts for capsule tilt on slopes.'}</p>
+          <div class="ground-ai-result">
+            <strong>0</strong>
+            <div>
+              <h3>{zh ? '固定低墙命中' : 'Hits against the fixed low wall'}</h3>
+              <p>{zh
+                ? '在独立的非 Development IL2CPP 验证包中，两场用例的 Host 和 Client 各做了 51 次实际胶囊扫掠。两端均沿 18 点路线走完并自然到达。'
+                : 'In a separate non-Development IL2CPP validation build, each peer recorded 51 capsule sweeps per run across two runs. Both peers naturally reached the end of the 18-waypoint route.'}</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="article-section ground-ai-section" id="continuation">
+          <h2>{zh ? '续段可以先到，机器人要走完当前段' : 'The next segment can arrive while the robot is still walking'}</h2>
+          <p>{zh
+            ? '长路径使用有容量上限的路点缓冲。Client 收到同一移动意图的续段后，等待前一段实际走完，再从段尾的固定步脚点开始走。停走或换目标会让旧意图失效，迟到的续段随之作废。'
+            : 'Long routes use a bounded waypoint buffer. The Client can receive a continuation for the same movement intent while still following the preceding segment. It starts the continuation at the final physics-step position of that segment. A stop or target change invalidates the old intent and any late continuation.'}</p>
+          <figure class="ground-ai-timeline">
+            <figcaption>
+              <strong>{zh ? '127 + 41 路点' : '127 + 41 waypoints'}</strong>
+              <span>{zh ? '一次定向验证的 Client 本端时序。以首段走完为 0 ms，节点等距排列。' : 'One directed run on the Client clock. The first segment ends at 0 ms. Events are spaced evenly.'}</span>
+            </figcaption>
+            <ol>
+              {clientEvents.map(event => <li><strong>{event.time}</strong><span>{event.label}</span></li>)}
+            </ol>
+            <p>{zh
+              ? '两场定向验证中，两端续段第一步都从各自首段的末脚点起步，并走到原目标。'
+              : 'In both directed runs, each peer took its first continuation step from the previous segment’s final position and reached the original goal.'}</p>
+          </figure>
+          <dl class="ground-ai-scope">
+            <div>
+              <dt>{zh ? '核对请求和前驱' : 'Check the intent and predecessor'}</dt>
+              <dd>{zh
+                ? '续段带有移动意图、当前发布号和前驱。Client 核对其是否接在当前段或等待队列末尾。开始走之前，还要确认本端已结算前段、碰撞体已就绪、实际脚点的接入路径有净空。'
+                : 'Each continuation identifies its intent, its publication, and its predecessor. The Client checks that it follows the active or last queued segment. Before moving, it also requires the preceding segment to finish locally, current colliders, and clearance from its actual feet position.'}</dd>
+            </div>
+            <div>
+              <dt>{zh ? '限制积压与迟到补发' : 'Bound the backlog and late recovery'}</dt>
+              <dd>{zh
+                ? 'Client 最多保留两条待续。符合条件的末段早到而槽位已满时，可以在腾出槽位后向原连接请求一次补发。真实 Stop、换意图或断线都会撤销等待中的应用资格。'
+                : 'The Client holds up to two pending continuations. If an eligible final segment arrives when the queue is full, the Client can request it once from the original connection after a slot frees up. A Stop, changed intent, or disconnect invalidates pending applications.'}</dd>
+            </div>
+            <div>
+              <dt>{zh ? '写回末脚点，再交接' : 'Commit the final feet position before handing off'}</dt>
+              <dd>{zh
+                ? '同一渲染帧可能执行多次固定步。自然结束时先把最后一次固定步的位置写回实际状态，再接下一段或结束移动，使后续路径从已经走到的脚点出发。'
+                : 'A render frame can contain several fixed steps. At the natural end of a segment, the final fixed-step position is committed before starting the next segment or ending movement. The next route begins where the robot actually stopped.'}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="article-section ground-ai-section" id="rejoin">
+          <h2>{zh ? '晚加入先补地形，再接活动路线' : 'Late joiners catch up on terrain before resuming routes'}</h2>
+          <p>{zh
+            ? 'Host 为已消费的体素编辑按顺序编号。晚加入的 Client 从共同场景基线重放到一个确定的批次切点，收齐才应用，再追上切点之后的新编辑。相关碰撞体就绪后，Host 定向发送机器人当前的固定脚点、航向、速度和路点游标，Client 据此继续走活动路线。'
+            : 'The Host numbers consumed terrain edit batches in order. A late joiner replays them from the shared scene baseline through a chosen batch boundary, commits once the full set is present, then catches up on newer edits. When the relevant colliders are current, the Host sends that Client the robot’s fixed-step position, heading, speed, and waypoint cursor so it can resume the active route.'}</p>
+          <p>{zh
+            ? '同一进程重连先清理旧场景、Tick 和路线令牌。从原会话重连时，确认已提交的地形前缀后只补缺失的批次。同机三端专项比对过 192 个区块的体素、渲染网格和碰撞体。故意丢掉最后一片时，晚加入端没有提交地形，也没有应用路线或移动。'
+            : 'Reconnecting in the same process first clears the old scene, tick subscriptions, and route tokens. A reconnect to the same session resumes from its confirmed terrain prefix and requests the missing batches. A local three-peer test compared voxels, render meshes, and colliders across 192 chunks. With the final fragment deliberately dropped, the late joiner committed no terrain, applied no route, and took no steps.'}</p>
+        </section>
+
+        <section class="article-section ground-ai-section" id="validation">
+          <h2>{zh ? '用回放选方案，用双端对局验收' : 'Replay guided the choice. Two-peer matches verified it.'}</h2>
+          <p>{zh
+            ? '用 64 条同图 Dijkstra 对照检查可达性、路径边是否合法，以及完整路径的总代价。最近可达、截断和取消另跑固定回放。再固定输入比较启发式的搜索工作量和实际批次耗时。'
+            : 'Use 64 Dijkstra comparisons on the same graph to check reachability, legal edges, and total cost for complete paths. Separate fixed replays cover the nearest reachable result, truncation, and cancellation. Then hold the inputs fixed to compare each heuristic’s search workload and batch time.'}</p>
+          <table class="ground-ai-benchmark">
+            <caption>{zh ? '长路径批次的启发式对照' : 'Heuristic comparison for long-route batches'}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{zh ? '启发式' : 'Heuristic'}</th>
+                <th scope="col">{zh ? '每批出堆数' : 'Heap pops per batch'}</th>
+                <th scope="col">{zh ? '批次 P50（ms）' : 'Batch P50 (ms)'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {groundAiHeuristics.map(result => <tr>
+                <th scope="row">{result.label[lang]}</th>
+                <td>{result.pops}</td>
+                <td>{result.median}</td>
+              </tr>)}
+            </tbody>
+          </table>
+          <p class="ground-ai-reading-note">{zh
+            ? '历史 Editor 对照使用同一网格快照，Unity 2022.3.45f1c1、Burst、11 个 Job worker，每批 16 条请求。两轮各预热 5 批、采样 30 批。表中耗时是调度到回收的批次中位数范围。'
+            : 'These historical Editor runs used the same grid snapshot, Unity 2022.3.45f1c1, Burst, 11 job workers, and 16 requests per batch. Each of the two rounds used five warm-up batches and 30 timed batches. The timings are ranges of median batch time from scheduling to completion.'}</p>
+          <p>{zh
+            ? '诊断中，两种候选的出堆数下降，但给堆中节点更新优先级时读取了更多槽位。长路径和混合批次两轮都变慢，因此保留三维直线距离。另一个保留的优化把代价与父节点初始化推迟到首次入堆，避免每次搜索预写全图。逐批交替对照中，短路径批次 P50 从 3.83–4.03 ms 降到 2.07–2.16 ms，8,960 对路径结果逐字段相同。'
+            : 'Diagnostics found fewer pops for both candidates, with more heap slots scanned while updating priorities. Long and mixed batches slowed in both rounds, so the 3D straight-line heuristic stayed. A separate retained optimization initializes each cell’s cost and parent when it first enters the heap, avoiding a full-grid initialization pass. In alternating batch comparisons, short-route P50 fell from 3.83–4.03 ms to 2.07–2.16 ms. All 8,960 result pairs matched field by field.'}</p>
+          <dl class="ground-ai-scope">
+            <div>
+              <dt>{zh ? '本机交付 · 2026 年 11 月 27 日' : 'Local delivery · November 27, 2026'}</dt>
+              <dd>{zh
+                ? '无测试夹具的 Win64 IL2CPP 包通过同机双端入房、战斗、库存建拆改路、回大厅和原进程再入房。一次默认对局中，45 条路线在两端均观察到推进，最长 86 点。'
+                : 'The Win64 IL2CPP build without test fixtures passed local two-peer joining, combat, inventory-driven terrain edits and replanning, returning to the lobby, and rejoining in the same processes. In one default match, 45 routes advanced on both peers. The longest observed route had 86 waypoints.'}</dd>
+            </div>
+            <div>
+              <dt>{zh ? '定向验证与后续' : 'Directed checks and remaining coverage'}</dt>
+              <dd>{zh
+                ? '固定低墙与 127 + 41 的逐步证据来自独立验证包。两项在交付包上的同包逐步取证，以及异机联机和团队试用，仍待补充。'
+                : 'The separate validation build supplied step-by-step evidence for the low wall and the 127 + 41 route. The same checks on the delivery build, networking across two machines, and team playtesting remain pending.'}</dd>
+            </div>
+          </dl>
+        </section>
+        <a class="text-link ground-ai-back" href={battleWallHref + '#ground-ai'}>← {zh ? '返回 BattleWall 项目' : 'Back to the BattleWall project'}</a>
+      </div>
+    </div>
+  </article>
+</Layout>

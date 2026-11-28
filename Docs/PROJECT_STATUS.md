@@ -1,6 +1,37 @@
 # 项目状态
 
-更新于 2026-11-08
+更新于 2026-11-28
+
+## BattleWall 地面 AI 寻路案例
+
+- 中英案例从首页、作品索引和 BattleWall 概览进入。案例包含 A* 手算示例、动态地形改路、双端续段机制以及原速无字幕 Host／Client 录屏。
+- 页面随 main 工作流发布，实际部署状态见 [GitHub Pages 工作流](https://github.com/xiaoran6657/xiaoran6657.github.io/actions/workflows/deploy.yml)。
+
+## BattleWall 地面 AI 寻路基础算法（本地预览）
+
+- 中英案例在原有 `#path-model` 中新增四方向 A* 绕墙手算，解释 g、h、f、最小堆和父节点回溯。游戏实际的八方向计价、斜角通行检查和 Dijkstra 对照另有说明。
+- `npm run verify` 通过。使用 Edge 158 在 1440、390、320 px 的四组中英及浅深色组合中检查布局、折叠表的键盘操作和语言锚点。按页面网格独立复算出堆顺序、各格代价及最终路线。
+
+## BattleWall 地面 AI 寻路技术正文扩写（2026-11-28，本地预览）
+
+- 中英正文补充网格与 A*、路径结果语义、体素建拆与碰撞体就绪、长路发布和取消、晚加入与重连。增加历史 Editor 批次表，并标明测试条件。
+- `npm run verify` 通过 24 个静态页面及 47 份媒体指纹校验。Edge 158 无头实测覆盖中英／浅深色在 1440、390 和 320 px 的 12 组组合，章节语言切换和表格布局正常，既有双端录像通过短播放检查。
+- 对局录像、原有锚点和本地预览入口沿用。本段记录发布前的技术正文检查。
+
+## BattleWall 地面 AI 寻路双端录像本地候选（2026-11-28）
+
+- 中英案例页新增 15.47 秒原速双端游戏录像。两个过程均保留建墙至继续前进的动作，分别展示近战绕行和 Boss 冲撞开口。素材来源与剪辑见 [BattleWall 展示范围](BATTLEWALL_PUBLICATION.md#地面-ai-寻路双端录屏2026-11-28)。
+- FFmpeg 完整解码通过。MP4 为一条 H.264 视频流，1920 × 440、30 fps、464 帧。
+- 本地 `npm run verify` 通过，共 24 个 HTML 页面和 47 份媒体指纹。Edge 158 无头实测覆盖中英桌面和窄屏四组，均能播放、暂停、定位后播完，切换语言保留演示位置。播放器保持原生控件与点击后加载。
+- 本段记录发布前的双端录像检查。
+
+## BattleWall 地面 AI 寻路本地候选（2026-11-27）
+
+- 双语案例路径为 `/{zh,en}/projects/battlewall/ground-ai-pathfinding/`。首页、作品索引和 BattleWall 项目页均提供入口。
+- 体素改路与低墙净空使用原创示意，续段时序来自项目验收记录。正文标明本机双端交付与独立定向验证各自的覆盖范围。
+- 本地 `npm run verify` 通过。37 个 Astro 文件零诊断，24 个 HTML 页面、45 份媒体哈希、路由、站内锚点、sitemap 和主题／语言脚本均通过。
+- Edge 158 无头实测覆盖中英 × 浅深色 × 1440／390／320 px 的 12 组组合。入口与返回路径正常，切换语言保留续段锚点，现有 BattleWall 视频完成短播放和暂停检查。
+- 本节记录发布前的首版页面检查。
 
 ## UEFogLab WIDE 本地候选
 
@@ -18,7 +49,7 @@
 
 个人站已公开上线：[xiaoran6657.github.io](https://xiaoran6657.github.io)。源码位于 [GitHub 仓库](https://github.com/xiaoran6657/xiaoran6657.github.io)，默认分支 main。
 
-首页、作品索引、XUILab 概览、三个技术案例和关于页面均有中英版本；另含根路径入口与 404，包含 BattleWall、LumaBough 与 UEFogLab 双语作品页，共 22 个 HTML 页面。主题支持自动/浅色/深色。公开身份集中于 src/data/profile.ts；中英文公开显示名均为 xiaoran6657，职业定位为游戏客户端 / 渲染工程开发；电话与邮箱按用户提供信息公开，空简历不显示。
+首页、作品索引、XUILab 概览、三个技术案例和关于页面均有中英版本；另含根路径入口与 404，包含 BattleWall、LumaBough 与 UEFogLab 双语作品页，以及 BattleWall 地面 AI 寻路双语案例，共 24 个 HTML 页面。主题支持自动/浅色/深色。公开身份集中于 src/data/profile.ts；中英文公开显示名均为 xiaoran6657，职业定位为游戏客户端 / 渲染工程开发；电话与邮箱按用户提供信息公开，空简历不显示。
 
 已镜像 XUILab v0.1.0-preview.1 的 12 张原图和 3 段视频，源文件 SHA-256 均通过核对。原始素材清单的 Git blob 与公开 tag 一致。XUILab 本地仓库未被修改。
 

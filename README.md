@@ -21,7 +21,7 @@ npm run verify
 npm run preview
 ```
 
-`verify` 执行 Astro 类型检查、生产构建、22 个 HTML 页面与站内资源/锚点检查、43 份媒体哈希校验，以及生产脚本的主题和语言偏好测试。它不等同于真实浏览器视觉/视频播放验收。
+`verify` 执行 Astro 类型检查、生产构建、双语 HTML 页面与站内资源/锚点检查、媒体哈希校验，以及生产脚本的主题和语言偏好测试。它不等同于真实浏览器视觉/视频播放验收。
 
 ## 修改公开身份
 
@@ -87,7 +87,9 @@ GitHub 仓库 Settings → Pages → Source 使用 **GitHub Actions**。站点�
 
 第二个作品入口为 /zh/projects/battlewall/ 与 /en/projects/battlewall/。内容配置在 src/data/battlewall.ts，首页卡片为 src/components/BattleWallFeature.astro。
 
-仅公开个人贡献摘要、裁切压缩的游戏演示与封面。原始技术资料含实现代码，面试准备材料也不适合直接发布，因此均未复制或提交。游戏及媒体不适用 XUILab 的 MIT 许可，权利归各自权利人所有。网页视频保留完整时长和原速，裁去编辑器、工程目录与日志区域；不作为性能或联机正确性证据。
+地面 AI 寻路案例使用 `/{zh,en}/projects/battlewall/ground-ai-pathfinding/`，从首页、作品索引和 BattleWall 项目页进入。案例包含四方向 A* 手算示例、体素建拆与低墙改路、长路接续和约 15 秒的 Host／Client 双端演示。页面标出本机交付与定向验证的范围。
+
+团队项目的展示材料包括个人贡献摘要、原创示意图、裁切压缩的游戏演示与封面。原始技术资料含实现代码，面试准备材料也不适合直接发布，因此均未复制或提交。游戏及媒体不适用 XUILab 的 MIT 许可，权利归各自权利人所有。项目概览视频保留完整时长和原速。寻路案例短片保留两段玩法过程的原速，裁去边缘调试界面和两段之间的场景重置。素材来源见 [BattleWall 展示范围](Docs/BATTLEWALL_PUBLICATION.md)。
 
 ## LumaBough · 光枝
 

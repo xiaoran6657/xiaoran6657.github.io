@@ -3,7 +3,8 @@ import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 const root = resolve('dist');
-const paths = ['', 'projects/', 'projects/battlewall/', 'projects/lumabough/', 'projects/uefoglab/', 'about/', 'projects/xuilab/', 'projects/xuilab/list-lab/', 'projects/xuilab/gradient-lab/', 'projects/xuilab/benchmark-runner/'];
+const groundAiPath = 'projects/battlewall/ground-ai-pathfinding/';
+const paths = ['', 'projects/', 'projects/battlewall/', groundAiPath, 'projects/lumabough/', 'projects/uefoglab/', 'about/', 'projects/xuilab/', 'projects/xuilab/list-lab/', 'projects/xuilab/gradient-lab/', 'projects/xuilab/benchmark-runner/'];
 const pagePaths = ['/','/404.html', ...['zh','en'].flatMap(lang => paths.map(path => '/' + lang + '/' + path))];
 const pages = new Map();
 for (const path of pagePaths) {
@@ -55,10 +56,35 @@ for (const asset of battlewallManifest.files) {
   assert.equal(bytes.length, asset.bytes);
   assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256);
 }
+const groundAiMedia = 'media/battlewall-ground-ai';
+const groundAiManifest = JSON.parse(await readFile(join(root, groundAiMedia, 'manifest.json'), 'utf8'));
+assert.deepEqual((await readdir(join(root, groundAiMedia))).sort(), ['dual-gameplay.jpg', 'dual-gameplay.mp4', 'manifest.json']);
+assert.deepEqual(groundAiManifest.files.map(asset => asset.path).sort(), [
+  groundAiMedia + '/dual-gameplay.jpg',
+  groundAiMedia + '/dual-gameplay.mp4',
+]);
+for (const asset of groundAiManifest.files) {
+  const bytes = await readFile(join(root, asset.path));
+  assert.equal(bytes.length, asset.bytes, asset.path + ': length');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256, asset.path + ': hash');
+}
 for (const lang of ['zh', 'en']) {
   const html = pages.get('/' + lang + '/projects/battlewall/');
-  assert(!/InterviewQA|ResumeBullets|Assets\/Script|PersonalKnowledgeBase|<code[ >]|<pre[ >]/.test(html), 'Private preparation or implementation must not leak');
+  const casePath = '/' + lang + '/' + groundAiPath;
+  const caseHtml = pages.get(casePath);
+  assert.equal((caseHtml.match(/<video\b/g) || []).length, 1, casePath + ': one dual-player video');
+  assert(caseHtml.includes('src="/' + groundAiMedia + '/dual-gameplay.mp4"'), casePath + ': paired capture source');
+  assert(caseHtml.includes('poster="/' + groundAiMedia + '/dual-gameplay.jpg"'), casePath + ': paired capture poster');
+  assert(!/<track\b/.test(caseHtml), casePath + ': no subtitle tracks');
+  for (const page of [html, caseHtml]) {
+    assert(!/InterviewQA|ResumeBullets|Assets\/Script|PersonalKnowledgeBase|<code[ >]|<pre[ >]/.test(page), 'Private preparation or implementation must not leak');
+  }
   assert(html.includes(lang === 'zh' ? '非开源' : 'Closed source'), 'Closed-source label required');
+  for (const entry of ['/' + lang + '/', '/' + lang + '/projects/', '/' + lang + '/projects/battlewall/']) {
+    assert(pages.get(entry).includes('href="' + casePath + '"'), entry + ': ground AI case entry');
+  }
+  const otherLanguage = lang === 'zh' ? 'en' : 'zh';
+  assert(caseHtml.includes('href="/' + otherLanguage + '/' + groundAiPath + '"'), casePath + ': paired language link');
 }
 const lb = JSON.parse(await readFile(join(root, 'media/lumabough/manifest.json'), 'utf8'));
 assert.equal(lb.files.length, 6);
@@ -118,7 +144,7 @@ const fogPublicData = await readFile(join(root, 'media/uefoglab/results.json'));
 assert.equal(createHash('sha256').update(fogSourceData).digest('hex'), createHash('sha256').update(fogPublicData).digest('hex'), 'UEFogLab source/public data drift');
 const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8');
 for (const path of pagePaths.filter(path => /^\/(zh|en)\//.test(path))) assert(sitemap.includes('https://xiaoran6657.github.io' + path), 'Sitemap missing ' + path);
-const mediaCount = manifest.files.length + battlewallManifest.files.length + lb.files.length + shadow.files.length + fog.files.length + 2;
+const mediaCount = manifest.files.length + battlewallManifest.files.length + groundAiManifest.files.length + lb.files.length + shadow.files.length + fog.files.length + 2;
 console.log('Verified ' + pages.size + ' HTML pages: routes, links, fragments, languages, metadata, image descriptions, video policy, sitemap, and ' + mediaCount + ' media hashes.');
 
 // Actual public UEFogLab source identity and pinned links.

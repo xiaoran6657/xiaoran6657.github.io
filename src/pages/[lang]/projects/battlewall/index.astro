@@ -2,6 +2,7 @@
 import Layout from '../../../../layouts/Layout.astro';
 import { languages, type Lang } from '../../../../data/profile';
 import { battlewall, contributions } from '../../../../data/battlewall';
+import { groundAiCase, groundAiPath } from '../../../../data/battlewall-ground-ai';
 export function getStaticPaths() { return languages.map(lang => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang;
 const zh = lang === 'zh';
@@ -19,6 +20,16 @@ const zh = lang === 'zh';
     <div><span class="eyebrow">{zh ? '参与方向' : 'CONTRIBUTION'}</span><strong>{zh ? '客户端 Gameplay' : 'Client-side gameplay'}</strong></div>
     <div><span class="eyebrow">STACK</span><strong>Unity / C# / Entitas ECS</strong></div>
     <div><span class="eyebrow">NETWORK</span><strong>Netcode for GameObjects</strong></div>
+  </section>
+  <section class="wrap section" id="ground-ai" aria-labelledby="ground-ai-heading">
+    <div class="ground-ai-entry">
+      <div>
+        <p class="eyebrow"><span class="accent-line" aria-hidden="true"></span>{zh ? '联机 Gameplay 案例' : 'Multiplayer gameplay case study'}</p>
+        <h2 id="ground-ai-heading">{groundAiCase.title[lang]}</h2>
+        <p>{groundAiCase.summary[lang]}</p>
+      </div>
+      <a class="button button-outline" href={'/' + lang + '/' + groundAiPath}>{groundAiCase.link[lang]} <span aria-hidden="true">→</span></a>
+    </div>
   </section>
   <section class="wrap section" id="demo">
     <div class="section-heading"><div><p class="eyebrow">GAMEPLAY DEMO</p><h2>{zh ? '走进攻城战场' : 'Into the siege'}</h2></div></div>
@@ -41,3 +52,22 @@ const zh = lang === 'zh';
   </section>
   <section class="wrap contact-section"><div><p class="eyebrow">PROJECT NOTES</p><h2>{zh ? '协作经历，公开摘要。' : 'Team experience. Public summary.'}</h2><p>{zh ? '本文根据项目复盘资料整理，保留机制与取舍，不披露源码、内部接口或完整技术文档。游戏及相关素材权利归各自权利人所有，不因本网站源码公开而转为开源授权。' : 'This summary is based on project retrospectives and describes mechanisms and tradeoffs without distributing source code, internal interfaces, or full technical documents. Rights to the game and its media remain with their respective owners; this public website does not grant an open-source license to them.'}</p></div><a class="text-link" href={'/' + lang + '/projects/'}>{zh ? '返回作品列表' : 'Back to projects'} →</a></section>
 </Layout>
+
+<style>
+  .ground-ai-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem 2rem;
+    padding: clamp(1.2rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .ground-ai-entry h2 { margin-block: .4rem .6rem; text-wrap: wrap; }
+  .ground-ai-entry h2 + p { color: var(--muted); }
+  .ground-ai-entry a { justify-self: start; }
+  @media (max-width: 760px) {
+    .ground-ai-entry { grid-template-columns: 1fr; }
+  }
+</style>

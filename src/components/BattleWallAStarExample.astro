@@ -1,0 +1,126 @@
+---
+import type { Lang } from '../data/profile';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const grid = [
+  ['S', '#', '#', 'G'],
+  ['A', 'B', 'C', 'D'],
+  ['E', '·', '·', '·'],
+];
+const trace = [
+  { cell: 'S', g: 0, h: 3, f: 3 },
+  { cell: 'A', g: 1, h: 4, f: 5 },
+  { cell: 'B', g: 2, h: 3, f: 5 },
+  { cell: 'C', g: 3, h: 2, f: 5 },
+  { cell: 'D', g: 4, h: 1, f: 5 },
+  { cell: 'G', g: 5, h: 0, f: 5 },
+];
+---
+<div class="astar-basics">
+  <h3>{zh ? 'A* 怎样决定先查哪个格' : 'How A* chooses the next cell'}</h3>
+  <p>{zh
+    ? '地图上的可通行格是节点，允许的一步移动是边，每条边都有代价。A* 按 f = g + h 给待查格排序。g 是当前已知走到这一格的最低代价，h 是从这一格到目标的剩余代价估计。'
+    : 'Treat the map as a graph. Cells are nodes, legal moves are edges, and each edge has a cost. A* orders its frontier by f = g + h. The value g is the cheapest cost found so far to reach the cell, and h estimates the remaining cost to the goal.'}</p>
+  <ol class="astar-steps">
+    <li>{zh ? '把起点放入最小堆，起点的 g 为 0。每轮取出 f 最小的格。' : 'Put the start in a min-heap with g = 0. On each iteration, pop the cell with the lowest f.'}</li>
+    <li>{zh ? '检查该格的合法邻居，用「当前格的 g ＋ 这一步的代价」计算新的 g。第一次发现邻居时记下 g 和父节点并入堆。发现更便宜的走法时，更新代价、父节点和优先级。' : 'Check its legal neighbors. Compute a candidate g by adding the cost of this move to the current cell’s g. Record the cost and parent when you first add a neighbor to the heap. A cheaper route updates its cost, parent, and priority.'}</li>
+    <li>{zh ? '目标出堆后，沿父节点倒推回起点，再反转得到行走顺序。堆耗尽时仍未取出目标，表示当前图上找不到到目标的路。' : 'When the goal is popped, follow its parents back to the start and reverse the result to get the walking order. If the heap empties before the goal is popped, the goal is unreachable on the current graph.'}</li>
+  </ol>
+
+  <figure class="astar-example">
+    <div class="astar-grid" role="img" aria-label={zh
+      ? '三行四列的小地图。第一行依次是起点 S、两格墙、终点 G。第二行从左到右是 A、B、C、D。第三行是 E 和三格空地。'
+      : 'A three-by-four map. The top row is start S, two walls, and goal G. The middle row is A, B, C, and D. The bottom row is E and three open cells.'}>
+      {grid.flat().map(cell => <span class:list={[
+        'astar-cell',
+        cell === '#' && 'astar-wall',
+        trace.some(step => step.cell === cell) && 'astar-route',
+        (cell === 'S' || cell === 'G') && 'astar-endpoint',
+      ]} aria-hidden="true">{cell}</span>)}
+    </div>
+    <figcaption>
+      <strong>{zh ? '手算一次绕墙' : 'Work through a detour'}</strong>
+      <p>{zh
+        ? '这里只允许上下左右，每步代价为 1。h 用曼哈顿距离，即忽略墙时还需走的横向步数加纵向步数。# 是墙，浅绿格是最终路线。'
+        : 'This example allows only cardinal moves, each costing 1. For h, use Manhattan distance, the remaining horizontal plus vertical steps ignoring walls. The # cells are walls. The green cells show the final path.'}</p>
+      <p>{zh
+        ? '展开 A 时，B 和 E 的 g 都是 2。B 的 h 是 3，E 的 h 是 5，所以 B 的 f 为 5、E 为 7。A* 先查 B。'
+        : 'After expanding A, both B and E have g = 2. B has h = 3 and E has h = 5, so their f scores are 5 and 7. A* checks B first.'}</p>
+      <p><strong aria-label={zh ? '从 S 经 A、B、C、D 到 G' : 'From S through A, B, C and D to G'}>S → A → B → C → D → G</strong> <span class="astar-total">{zh ? '总代价 5' : 'Total cost 5'}</span></p>
+    </figcaption>
+  </figure>
+
+  <details class="astar-trace">
+    <summary>{zh ? '查看每次出堆的代价' : 'See the cost of each heap pop'}</summary>
+    <table aria-label={zh ? '例题的出堆顺序与代价' : 'Heap pop order and costs in the example'}>
+      <thead><tr><th scope="col">{zh ? '出堆顺序' : 'Heap pop order'}</th><th scope="col">g</th><th scope="col">h</th><th scope="col">f</th></tr></thead>
+      <tbody>
+        {trace.map(step => <tr><th scope="row">{step.cell}</th><td>{step.g}</td><td>{step.h}</td><td>{step.f}</td></tr>)}
+      </tbody>
+    </table>
+  </details>
+</div>
+
+<style>
+  .astar-basics > h3 { margin-bottom: .7rem; }
+  .astar-basics > p { max-width: 72ch; }
+  .astar-steps { max-width: 72ch; padding-inline-start: 1.5rem; }
+  .astar-steps li + li { margin-top: .4rem; }
+  .astar-example {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.3rem 1.8rem;
+    margin: 1.2rem 0 0;
+    padding: clamp(.85rem, 2.5vw, 1.45rem);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .astar-grid { display: grid; grid-template-columns: repeat(4, 2.8rem); gap: .25rem; }
+  .astar-cell {
+    display: grid;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+  .astar-wall {
+    color: var(--text);
+    background: repeating-linear-gradient(135deg, var(--surface-2) 0 4px, var(--line) 4px 6px);
+  }
+  .astar-route {
+    color: light-dark(#2c3c11, #e7ffad);
+    background: light-dark(#e9f5c7, #34461e);
+    border-color: light-dark(#9ab45c, #647c36);
+  }
+  .astar-endpoint {
+    color: var(--accent-text);
+    background: var(--accent);
+    border-color: light-dark(#657e20, #9ab45c);
+  }
+  .astar-example figcaption p { margin-top: .4rem; color: var(--muted); font-size: .94rem; }
+  .astar-example figcaption strong { color: var(--text); }
+  .astar-total { display: inline-block; margin-inline-start: .4rem; }
+  .astar-trace {
+    margin-top: .85rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .astar-trace summary { padding: .6rem .9rem; cursor: pointer; font-weight: 600; }
+  .astar-trace table { width: 100%; border-collapse: collapse; text-align: start; font-variant-numeric: tabular-nums; }
+  .astar-trace th, .astar-trace td { padding: .3rem .9rem; border-top: 1px solid var(--line); text-align: start; }
+  .astar-trace thead { background: var(--surface-2); }
+  @media (max-width: 760px) {
+    .astar-example { grid-template-columns: 1fr; }
+    .astar-grid { grid-template-columns: repeat(4, minmax(0, 2.8rem)); }
+  }
+  @media (max-width: 390px) {
+    .astar-trace th, .astar-trace td { padding-inline: .55rem; }
+  }
+</style>
