@@ -1,0 +1,226 @@
+{
+  "candidate": "20261127-m5-r1-layout-r4",
+  "historicalCandidate": "20261126-m4-05-panel-guard-r2",
+  "files": [
+    {
+      "path": "media/firn/cover.jpg",
+      "candidate": "20261127-m5-r1-layout-r4",
+      "source": "m5-01/20261127-m5-r1-layout-r4/user-acceptance/20261127-091945-080/04-observer-footprints.png",
+      "sourceSha256": "131138773403252d442e05b9374fecfb412fcd3f70fe4ffc12004a70ecce02d8",
+      "transform": "crop and encode JPEG",
+      "crop": [
+        380,
+        190,
+        3068,
+        1702
+      ],
+      "width": 1536,
+      "height": 864,
+      "bytes": 97090,
+      "sha256": "06d63aaabedd92186a23f8127b7cbc136a7c70bbad7b7655005c65ca1118e965"
+    },
+    {
+      "path": "media/firn/snow-bare.png",
+      "candidate": "20261127-m5-r1-layout-r4",
+      "source": "m5-01/20261127-m5-r1-layout-r4/snow-scene/capture/01-bare.png",
+      "sourceSha256": "aed787717d26972b307024044c9ab627408e9575f556fe7296a4d983b704c3de",
+      "transform": "original PNG",
+      "width": 1280,
+      "height": 720,
+      "bytes": 645853,
+      "sha256": "aed787717d26972b307024044c9ab627408e9575f556fe7296a4d983b704c3de"
+    },
+    {
+      "path": "media/firn/snow-covered.png",
+      "candidate": "20261127-m5-r1-layout-r4",
+      "source": "m5-01/20261127-m5-r1-layout-r4/snow-scene/capture/02-covered.png",
+      "sourceSha256": "8dfbec3b1319a25877babfdcb3080cb6a749abbe87c1accd005f0f6f6c7e62b1",
+      "transform": "original PNG",
+      "width": 1280,
+      "height": 720,
+      "bytes": 636686,
+      "sha256": "8dfbec3b1319a25877babfdcb3080cb6a749abbe87c1accd005f0f6f6c7e62b1"
+    },
+    {
+      "path": "media/firn/snow-falling.png",
+      "candidate": "20261127-m5-r1-layout-r4",
+      "source": "m5-01/20261127-m5-r1-layout-r4/snow-scene/capture/03-falling.png",
+      "sourceSha256": "75b3a9669e515a3f132fc85f1f0633ec2d03a550d3c383b3a910d1fbeeb9e0da",
+      "transform": "original PNG",
+      "width": 1280,
+      "height": 720,
+      "bytes": 652312,
+      "sha256": "75b3a9669e515a3f132fc85f1f0633ec2d03a550d3c383b3a910d1fbeeb9e0da"
+    },
+    {
+      "path": "media/firn/wpo-off.png",
+      "candidate": "20261127-m5-r1-layout-r4",
+      "source": "m5-01/20261127-m5-r1-layout-r4/foot-render/capture/near-wpo-off.png",
+      "sourceSha256": "32cec239a0e5dc21d852c46916dca529ddc8d89bab69b3fc787499374f25ffa6",
+      "transform": "original PNG",
+      "width": 1280,
+      "height": 720,
+      "bytes": 694201,
+      "sha256": "32cec239a0e5dc21d852c46916dca529ddc8d89bab69b3fc787499374f25ffa6"
+    },
+    {
+      "path": "media/firn/wpo-on.png",
+      "candidate": "20261127-m5-r1-layout-r4",
+      "source": "m5-01/20261127-m5-r1-layout-r4/foot-render/capture/near-wpo-on.png",
+      "sourceSha256": "79ef3bb4ea8d8824c823e87942a7dbb79cc8108f96b90574b407dd5700ad6b44",
+      "transform": "original PNG",
+      "width": 1280,
+      "height": 720,
+      "bytes": 658037,
+      "sha256": "79ef3bb4ea8d8824c823e87942a7dbb79cc8108f96b90574b407dd5700ad6b44"
+    },
+    {
+      "path": "media/firn/melt-compacted.jpg",
+      "candidate": "20261126-m4-05-panel-guard-r2",
+      "source": "m4-05/20261126-m4-05-panel-guard-r2/user-acceptance/same-generation/02-compacted.png",
+      "sourceSha256": "7eedcd23257d3c1fa504d91a928a6780a13202282ae9160d4f5e4272c15eb1cd",
+      "transform": "crop and encode JPEG",
+      "crop": [
+        0,
+        49,
+        3840,
+        2077
+      ],
+      "width": 1920,
+      "height": 1014,
+      "bytes": 198785,
+      "sha256": "922b14b9077b558e3ffd92f8be21ac01b77476c1f312d0bbde1e871560d5039a"
+    },
+    {
+      "path": "media/firn/melt-bare.jpg",
+      "candidate": "20261126-m4-05-panel-guard-r2",
+      "source": "m4-05/20261126-m4-05-panel-guard-r2/user-acceptance/same-generation/03-melted.png",
+      "sourceSha256": "2aa424edd7889224f2b978ef6ed01283714c42892c0df1bc20c1ea3e712af8ba",
+      "transform": "crop and encode JPEG",
+      "crop": [
+        0,
+        49,
+        3840,
+        2078
+      ],
+      "width": 1920,
+      "height": 1015,
+      "bytes": 200766,
+      "sha256": "cd487dac58994ed5393fba50a8162296c4297897b595a636dfab0b2793374c19"
+    },
+    {
+      "path": "media/firn/melt-new-snow.jpg",
+      "candidate": "20261126-m4-05-panel-guard-r2",
+      "source": "m4-05/20261126-m4-05-panel-guard-r2/user-acceptance/same-generation/04-new-snow.png",
+      "sourceSha256": "d4f43229fe11aad4403e276357a74b1d31340081543cbe392672b7136ad625d7",
+      "transform": "crop and encode JPEG",
+      "crop": [
+        0,
+        49,
+        3840,
+        2084
+      ],
+      "width": 1920,
+      "height": 1018,
+      "bytes": 205260,
+      "sha256": "3e850683ece59e8683c345016be4a347471a1c1db006bc26475493d60a669a27"
+    },
+    {
+      "path": "media/firn/showcase.mp4",
+      "candidate": "20261127-m5-r1-layout-r4",
+      "source": "R4 renderer frame sequences",
+      "transform": "selected in-engine frames, hard cuts, held frames and silent H.264 encode",
+      "width": 1280,
+      "height": 720,
+      "durationMs": 33167,
+      "bytes": 2177256,
+      "sha256": "2c5133cc806762594ced53c4598097a5c200cf6fb30b5e874399ebe47e8edf94",
+      "captureConditions": {
+        "simulationSpeedDuringMelt": 60,
+        "peakHeatFluxWPerM2": 3340
+      },
+      "segments": [
+        {
+          "shot": "covered-roof",
+          "first": "m5-01/20261127-m5-r1-layout-r4/snow-scene/capture/03-falling.png",
+          "last": "m5-01/20261127-m5-r1-layout-r4/snow-scene/capture/03-falling.png",
+          "frameCount": 1,
+          "frameDigestsSha256": "453a691e048bbabb1ec0c3cd14231f2524d3448b5ea0bd3507e9253e3b2f39fd",
+          "holdSeconds": 2.5
+        },
+        {
+          "shot": "eaves-motion",
+          "first": "portfolio-preview/20261128-r4/snow-motion/capture/frame-0000.png",
+          "last": "portfolio-preview/20261128-r4/snow-motion/capture/frame-0156.png",
+          "frameCount": 157,
+          "frameDigestsSha256": "47b466ca9ffaa80aea5e17986067b8cba3a8a97c61e1110bb5ded52360556530",
+          "imageSequenceFps": 30
+        },
+        {
+          "shot": "walk-contact",
+          "first": "portfolio-preview/20261128-r4/foot-take/user/Saved/Screenshots/Windows/MovieFrame00007.png",
+          "last": "portfolio-preview/20261128-r4/foot-take/user/Saved/Screenshots/Windows/MovieFrame00022.png",
+          "frameCount": 16,
+          "frameDigestsSha256": "a8df3644980c646d6fbd42f489884508724a62ac062a1e07aa61ed8f86e64574",
+          "imageSequenceFps": 8
+        },
+        {
+          "shot": "footprint-overview",
+          "first": "portfolio-preview/20261128-r4/foot-take/user/Saved/Screenshots/Windows/MovieFrame00024.png",
+          "last": "portfolio-preview/20261128-r4/foot-take/user/Saved/Screenshots/Windows/MovieFrame00024.png",
+          "frameCount": 1,
+          "frameDigestsSha256": "6de75f5ac886d64f8dde8fb86b566c0f08f37695cc2214882db601002f6ab9a3",
+          "holdSeconds": 2
+        },
+        {
+          "shot": "footprint-near-to-far",
+          "first": "portfolio-preview/20261128-r4/foot-motion/user/Saved/Screenshots/Windows/MovieFrame00281.png",
+          "last": "portfolio-preview/20261128-r4/foot-motion/user/Saved/Screenshots/Windows/MovieFrame00353.png",
+          "frameCount": 73,
+          "frameDigestsSha256": "d5d17a0de1b9640e3eb0ce3011f99d7f358a945030bc352cdaee5c0d1c863db9",
+          "imageSequenceFps": 10
+        },
+        {
+          "shot": "compacted-cell-hold",
+          "first": "portfolio-preview/20261128-r4/melt-take/user/Saved/Screenshots/Windows/MovieFrame00225.png",
+          "last": "portfolio-preview/20261128-r4/melt-take/user/Saved/Screenshots/Windows/MovieFrame00225.png",
+          "frameCount": 1,
+          "frameDigestsSha256": "84f9e846972dd39a97f0bdb6572db57b16e00b4c26fa8f484a0365d0246285b4",
+          "holdSeconds": 1.5
+        },
+        {
+          "shot": "radial-melt",
+          "first": "portfolio-preview/20261128-r4/melt-take/user/Saved/Screenshots/Windows/MovieFrame00226.png",
+          "last": "portfolio-preview/20261128-r4/melt-take/user/Saved/Screenshots/Windows/MovieFrame00285.png",
+          "frameCount": 60,
+          "frameDigestsSha256": "4e8ad9ea50b0461a1aa0e35daff2647744aa10c843eaead2d87e7ea23b69ae1f",
+          "imageSequenceFps": 8
+        },
+        {
+          "shot": "exposed-substrate-hold",
+          "first": "portfolio-preview/20261128-r4/melt-take/user/Saved/Screenshots/Windows/MovieFrame00285.png",
+          "last": "portfolio-preview/20261128-r4/melt-take/user/Saved/Screenshots/Windows/MovieFrame00285.png",
+          "frameCount": 1,
+          "frameDigestsSha256": "052afa40111d42d03dce615a58b6e6aeaf233562dbcffbd2d44927626bda6275",
+          "holdSeconds": 1.5
+        },
+        {
+          "shot": "fresh-snow",
+          "first": "portfolio-preview/20261128-r4/melt-take/user/Saved/Screenshots/Windows/MovieFrame00312.png",
+          "last": "portfolio-preview/20261128-r4/melt-take/user/Saved/Screenshots/Windows/MovieFrame00324.png",
+          "frameCount": 13,
+          "frameDigestsSha256": "959abafe3fd0441d1ee3294b06c92b9003ed25a9e58acaff51646766ea5007c9",
+          "imageSequenceFps": 8
+        },
+        {
+          "shot": "fresh-snow-hold",
+          "first": "portfolio-preview/20261128-r4/melt-take/user/Saved/Screenshots/Windows/MovieFrame00324.png",
+          "last": "portfolio-preview/20261128-r4/melt-take/user/Saved/Screenshots/Windows/MovieFrame00324.png",
+          "frameCount": 1,
+          "frameDigestsSha256": "74f83d0c8c2514744049c0beaf0ba11a05021c43ebf316cb74d0455909ab5114",
+          "holdSeconds": 2
+        }
+      ]
+    }
+  ]
+}

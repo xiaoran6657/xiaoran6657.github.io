@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 const root = resolve('dist');
 const groundAiPath = 'projects/battlewall/ground-ai-pathfinding/';
-const paths = ['', 'projects/', 'projects/battlewall/', groundAiPath, 'projects/lumabough/', 'projects/uefoglab/', 'about/', 'projects/xuilab/', 'projects/xuilab/list-lab/', 'projects/xuilab/gradient-lab/', 'projects/xuilab/benchmark-runner/'];
+const paths = ['', 'projects/', 'projects/battlewall/', groundAiPath, 'projects/lumabough/', 'projects/uefoglab/', 'projects/firn/', 'about/', 'projects/xuilab/', 'projects/xuilab/list-lab/', 'projects/xuilab/gradient-lab/', 'projects/xuilab/benchmark-runner/'];
 const pagePaths = ['/','/404.html', ...['zh','en'].flatMap(lang => paths.map(path => '/' + lang + '/' + path))];
 const pages = new Map();
 for (const path of pagePaths) {
@@ -145,7 +145,43 @@ assert.equal(createHash('sha256').update(fogSourceData).digest('hex'), createHas
 const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8');
 for (const path of pagePaths.filter(path => /^\/(zh|en)\//.test(path))) assert(sitemap.includes('https://xiaoran6657.github.io' + path), 'Sitemap missing ' + path);
 const mediaCount = manifest.files.length + battlewallManifest.files.length + groundAiManifest.files.length + lb.files.length + shadow.files.length + fog.files.length + 2;
-console.log('Verified ' + pages.size + ' HTML pages: routes, links, fragments, languages, metadata, image descriptions, video policy, sitemap, and ' + mediaCount + ' media hashes.');
+const firnRoot = 'media/firn';
+const firnManifest = JSON.parse(await readFile(join(root, firnRoot, 'manifest.json'), 'utf8'));
+assert.equal(firnManifest.candidate, '20261127-m5-r1-layout-r4');
+assert.equal(firnManifest.historicalCandidate, '20261126-m4-05-panel-guard-r2');
+const firnNames = ['cover.jpg', 'snow-bare.png', 'snow-covered.png', 'snow-falling.png', 'wpo-off.png', 'wpo-on.png',
+  'melt-compacted.jpg', 'melt-bare.jpg', 'melt-new-snow.jpg', 'showcase.mp4'];
+const firnClip = firnManifest.files.find(asset => asset.path === firnRoot + '/showcase.mp4');
+assert(firnClip && firnClip.durationMs >= 30000 && firnClip.durationMs <= 45000, 'Firn clip duration');
+assert.deepEqual((await readdir(join(root, firnRoot))).sort(), ['manifest.json', ...firnNames].sort());
+assert.deepEqual(firnManifest.files.map(asset => asset.path).sort(), firnNames.map(name => firnRoot + '/' + name).sort());
+for (const asset of firnManifest.files) {
+  const bytes = await readFile(join(root, asset.path));
+  const isHistorical = asset.path.startsWith(firnRoot + '/melt-');
+  assert.equal(asset.candidate, isHistorical ? firnManifest.historicalCandidate : firnManifest.candidate, asset.path + ': candidate');
+  assert.equal(bytes.length, asset.bytes, asset.path + ': length');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256, asset.path + ': hash');
+  assert(asset.width > 0 && asset.height > 0, asset.path + ': dimensions');
+  if (asset.path.endsWith('.png')) {
+    assert.equal(bytes.readUInt32BE(16), asset.width, asset.path + ': PNG width');
+    assert.equal(bytes.readUInt32BE(20), asset.height, asset.path + ': PNG height');
+  }
+}
+for (const lang of ['zh', 'en']) {
+  const path = '/' + lang + '/projects/firn/';
+  const html = pages.get(path);
+  assert(html.includes('href="https://github.com/xiaoran6657/Firn"'), path + ': source repository link');
+  for (const entry of ['/' + lang + '/', '/' + lang + '/projects/']) {
+    assert(pages.get(entry).includes('href="' + path + '"'), entry + ': Firn entry');
+  }
+  for (const anchor of ['demo', 'snowfall', 'footprints', 'melting', 'pipeline', 'firn-architecture', 'firn-snow-field', 'firn-clock', 'firn-footprint-model', 'firn-melt-model', 'firn-rendering', 'firn-verification', 'firn-limits']) {
+    assert(html.includes('id="' + anchor + '"'), path + ': section ' + anchor);
+  }
+  for (const name of firnNames) {
+    assert(html.includes('src="/' + firnRoot + '/' + name + '"'), path + ': media ' + name);
+  }
+}
+console.log('Verified ' + pages.size + ' HTML pages: routes, links, fragments, languages, metadata, image descriptions, video policy, sitemap, and ' + (mediaCount + firnManifest.files.length) + ' media hashes.');
 
 // Actual public UEFogLab source identity and pinned links.
 const fogResults = JSON.parse(fogPublicData.toString('utf8'));

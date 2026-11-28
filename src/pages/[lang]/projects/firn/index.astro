@@ -1,0 +1,92 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import FirnTechnical from '../../../../components/FirnTechnical.astro';
+import { firnDemo, firnMedia, firnPath, firnRepo, firnScenes, firnSummary, firnTitle } from '../../../../data/firn';
+import { languages, type Lang } from '../../../../data/profile';
+
+export function getStaticPaths() { return languages.map(lang => ({ params: { lang } })); }
+
+const lang = Astro.params.lang as Lang;
+const zh = lang === 'zh';
+const cover = firnMedia('cover.jpg');
+const demoUrl = firnDemo.src;
+---
+<Layout lang={lang} title={firnTitle[lang]} description={firnSummary[lang]} path={firnPath}>
+  <section class="wrap project-intro firn-intro">
+    <a class="back-link" href={'/' + lang + '/projects/'}>← {zh ? '全部作品' : 'All projects'}</a>
+    <div class="firn-hero">
+      <div>
+        <p class="eyebrow">{zh ? '实时雪景渲染与交互模拟' : 'Real-time snow rendering & interaction'}</p>
+        <h1>{firnTitle[lang]}</h1>
+        <p class="lede">{firnSummary[lang]}</p>
+        <div class="tag-row"><span>UE 5.8.4</span><span>C++ / Niagara</span><span>Win64 / DX12</span></div>
+        <div class="actions">
+          <a class="button button-dark" href="#demo">{zh ? '观看实机演示' : 'Watch the demo'} ↓</a>
+          <a class="button button-outline" href="#snowfall">{zh ? '看画面对照' : 'Compare captures'} ↓</a>
+          <a class="button button-outline" href={firnRepo}>{zh ? 'GitHub 源码' : 'Source on GitHub'} <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="firn-cover">
+        <img src={cover.src} width={cover.width} height={cover.height} alt={zh ? '灰盒雪径近处连续留下数个凹陷脚印' : 'A sequence of recessed footprints on the greybox snow trail'} fetchpriority="high" />
+        <figcaption>{zh ? 'R1 · R4 试玩，观察模式' : 'R1 · R4 playthrough, observer mode'}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <nav class="wrap firn-nav" aria-label={zh ? '本页内容' : 'On this page'}>
+    <a href="#demo">{zh ? '实机演示' : 'Demo'}</a>
+    {firnScenes.map(scene => <a href={'#' + scene.id}>{scene.title[lang]}</a>)}
+    <a href="#pipeline">{zh ? '技术方案' : 'Technical design'}</a>
+  </nav>
+
+  <section class="wrap section firn-section" id="demo">
+    <h2>{zh ? '实机演示' : 'In-engine demo'}</h2>
+    <div class="video-frame">
+      <video controls playsinline preload="none" width={firnDemo.width} height={firnDemo.height} poster={firnMedia('snow-falling.png').src} aria-label={zh ? 'Firn R4 雪景演示' : 'Firn R4 snow demo'} aria-describedby="demo-note">
+        <source src={demoUrl} type="video/mp4" />
+        <a href={demoUrl}>{zh ? '打开演示视频' : 'Open the demo video'}</a>
+      </video>
+    </div>
+    <p class="video-note" id="demo-note">{zh
+      ? '约 33 秒，取自 R4 Win64 / DX12 实机渲染帧。0:00 屋檐落雪，0:08 雪径脚印，0:19 局部融雪。各段独立采集，剪辑含静帧停留。融雪段模拟速度为 60×，热源峰值为 3340 W/m²。'
+      : 'About 33 seconds of rendered frames from the R4 Win64 / DX12 build. 0:00 snow at the eaves, 0:08 footprints, 0:19 local melting. Each sequence was captured separately and the edit pauses on selected frames. The melt uses 60× simulation speed and a peak heat flux of 3340 W/m².'}</p>
+  </section>
+
+  {firnScenes.map(scene => <section class="wrap section firn-section" id={scene.id}>
+    <h2>{scene.title[lang]}</h2>
+    <p class="firn-reading">{scene.copy[lang]}</p>
+    <div class:list={['firn-gallery', {'firn-pair': scene.figures.length === 2}]}>
+      {scene.figures.map(figure => {
+        const asset = firnMedia(figure.file);
+        return <figure class="firn-shot">
+          <a href={asset.src} aria-label={(zh ? '打开图片 · ' : 'Open image · ') + figure.label[lang]}>
+            <img src={asset.src} width={asset.width} height={asset.height} loading="lazy" alt={figure.alt[lang]} />
+          </a>
+          <figcaption>{figure.label[lang]}</figcaption>
+        </figure>;
+      })}
+    </div>
+  </section>)}
+
+  <FirnTechnical lang={lang} />
+</Layout>
+
+<style>
+  .firn-hero { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(1.5rem, 5vw, 4.5rem); margin-top: 1.5rem; }
+  .firn-hero h1 { margin-block: .55rem .9rem; }
+  .firn-hero .tag-row { margin-top: 1.1rem; }
+  .firn-cover, .firn-shot { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .firn-cover img, .firn-shot img { width: 100%; }
+  figcaption { padding: .6rem .85rem; color: var(--muted); font-size: .86rem; }
+  .firn-nav { display: flex; flex-wrap: wrap; gap: .45rem 1.5rem; padding-block: .85rem; border-block: 1px solid var(--line); font-size: .91rem; }
+  .firn-nav a { text-decoration: underline; text-decoration-color: var(--line); }
+  .firn-nav + .firn-section { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+  .firn-section h2 { margin-bottom: .9rem; }
+  .firn-reading { max-width: 72ch; }
+  .firn-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.85rem, 2vw, 1.5rem); margin-top: 1.4rem; }
+  .firn-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .firn-shot a { display: block; }
+  .firn-shot a:focus-visible { outline-offset: -5px; }
+  @media (max-width: 860px) { .firn-hero { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .firn-gallery { grid-template-columns: 1fr; } }
+</style>

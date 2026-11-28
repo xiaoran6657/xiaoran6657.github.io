@@ -1,0 +1,20 @@
+---
+import { firnMedia, firnPath, firnSummary, firnTitle } from '../data/firn';
+import type { Lang } from '../data/profile';
+const { lang } = Astro.props as { lang: Lang };
+const zh = lang === 'zh';
+const href = '/' + lang + '/' + firnPath;
+const cover = firnMedia('cover.jpg');
+---
+<article class="project-feature">
+  <div class="feature-content">
+    <h2><a href={href}>{firnTitle[lang]}<span aria-hidden="true">↗</span></a></h2>
+    <p class="feature-subtitle">{zh ? '实时雪景渲染与交互模拟' : 'Real-time snow rendering & interaction'}</p>
+    <p>{firnSummary[lang]}</p>
+    <div class="tag-row"><span>UE 5.8.4</span><span>C++ / Niagara</span><span>Win64 / DX12</span></div>
+    <a class="button button-dark" href={href}>{zh ? '查看雪景实验' : 'Explore the snow experiment'} ↗</a>
+  </div>
+  <a class="feature-media" href={href} aria-label={zh ? '查看 Firn 雪景实验' : 'Explore the Firn snow experiment'}>
+    <img src={cover.src} width={cover.width} height={cover.height} alt={zh ? 'R4 实机雪径上有一串凹陷的脚印和零星飘落的雪花' : 'Recessed footprints and falling flakes on the snow trail in R4'} loading="lazy" />
+  </a>
+</article>
